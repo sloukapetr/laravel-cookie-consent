@@ -1,0 +1,85 @@
+@if ($show)
+    <div
+        class="cookie-consent"
+        role="region"
+        aria-label="{{ __('cookie-consent::cookie-consent.region') }}"
+        @if (is_string(config('cookie-consent.banner.theme')) && config('cookie-consent.banner.theme') !== '') data-cookie-consent-theme="{{ config('cookie-consent.banner.theme') }}" @endif
+    >
+        <form class="cookie-consent__form" method="post" action="{{ $action }}" @if ($livewire) wire:submit.prevent="save" @endif>
+            @csrf
+            <div class="cookie-consent__summary">
+                <h2 class="cookie-consent__title">{{ __('cookie-consent::cookie-consent.title', ['name' => $site->name !== '' ? $site->name : __('cookie-consent::cookie-consent.this_site')]) }}</h2>
+                <p class="cookie-consent__text">
+                    {{ __('cookie-consent::cookie-consent.text') }}
+                    @if ($policy)
+                        <a href="{{ $policy }}">{{ __('cookie-consent::cookie-consent.policy') }}</a>
+                    @endif
+                </p>
+                <div class="cookie-consent__actions">
+                    @if ($livewire)
+                        <button type="button" class="cookie-consent__choice" wire:click="rejectAll">{{ __('cookie-consent::cookie-consent.reject') }}</button>
+                    @else
+                        <button type="submit" class="cookie-consent__choice" name="action" value="reject_all">{{ __('cookie-consent::cookie-consent.reject') }}</button>
+                    @endif
+                    <button type="button" class="cookie-consent__settings" aria-expanded="false" aria-controls="cookie-consent-settings">{{ __('cookie-consent::cookie-consent.settings') }}</button>
+                    @if ($livewire)
+                        <button type="button" class="cookie-consent__choice" wire:click="acceptAll">{{ __('cookie-consent::cookie-consent.accept') }}</button>
+                    @else
+                        <button type="submit" class="cookie-consent__choice" name="action" value="accept_all">{{ __('cookie-consent::cookie-consent.accept') }}</button>
+                    @endif
+                </div>
+            </div>
+            <div id="cookie-consent-settings" class="cookie-consent__details" hidden>
+                @foreach ($categories as $category)
+                    @php
+                        $on = $consent?->isGranted($category->key) ?? $category->required;
+                    @endphp
+                    <fieldset class="cookie-consent__category">
+                        <label class="cookie-consent__label" for="cookie-consent-{{ $category->key }}">
+                            <input
+                                id="cookie-consent-{{ $category->key }}"
+                                type="checkbox"
+                                name="categories[{{ $category->key }}]"
+                                value="1"
+                                @if ($livewire) wire:model="selected.{{ $category->key }}" @endif
+                                @checked($on)
+                                @disabled($category->required)
+                            >
+                            <span>{{ $category->title }}</span>
+                        </label>
+                        <p>{{ $category->description }}</p>
+                        @if (($services[$category->key] ?? []) !== [])
+                            <ul>
+                                @foreach ($services[$category->key] as $service)
+                                    <li>
+                                        <span>{{ $service->name() }}</span>
+                                        @if ($service->vendor() !== '')
+                                            <span>{{ $service->vendor() }}</span>
+                                        @endif
+                                        @if ($service->policyUrl())
+                                            <a href="{{ $service->policyUrl() }}">{{ __('cookie-consent::cookie-consent.vendor_policy') }}</a>
+                                        @endif
+                                        @foreach ($service->cookies() as $cookie)
+                                            <span>{{ $cookie['name'] }} ({{ $cookie['duration'] }})</span>
+                                        @endforeach
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </fieldset>
+                @endforeach
+                @if ($livewire)
+                    <button type="submit" class="cookie-consent__choice">{{ __('cookie-consent::cookie-consent.save') }}</button>
+                @else
+                    <button type="submit" class="cookie-consent__choice" name="action" value="save">{{ __('cookie-consent::cookie-consent.save') }}</button>
+                @endif
+            </div>
+            <p class="cookie-consent__error" hidden>{{ __('cookie-consent::cookie-consent.error') }}</p>
+        </form>
+        <noscript><style>.cookie-consent__details{display:block}</style></noscript>
+    </div>
+@endif
+{!! $bodies !!}
+<script type="application/json" id="cookie-consent-config" @if ($nonce) nonce="{{ $nonce }}" @endif data-navigate-once>{!! json_encode($config, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
+{!! $events !!}
+{!! $javascript !!}

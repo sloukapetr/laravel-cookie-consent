@@ -1,651 +1,302 @@
 # Laravel Cookie Consent
 
-> ✅ 100% GDPR compliant  
-> ✅ Fully customizable  
-> ✅ Works with and without JS
+Cookie consent for Laravel 13. One application can serve several sites. From the request host and the visitor's choice, the package decides which measurement tags may run and prints [Google Consent Mode](https://developers.google.com/tag-platform/security/guides/consent) before them.
 
-Under the [EU’s GDPR](http://ec.europa.eu/ipg/basics/legal/cookies/index_en.htm#section_2), cookies that are not strictly necessary for the basic function of your website must only be activated after your end-users have given their explicit consent to the specific purpose of their operation and collection of personal data. Despite some crazy arbitrary requirements decided by non-technical lawmakers, overall **this is a good thing** since it pushes our profession to a more respectful and user-friendly direction. More and more non-EU citizens are expecting websites to ask for their consent, potentially including your website's target audience too.
+Version 2 is a new major release. Coming from 1.x, read [UPGRADE.md](UPGRADE.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
-Let's face it, most of the time you _could_ use alternatives for services requiring cookie usage. The most common cases being analytics tools, such as Google Analytics, which can easily be replaced by:
+The package does not implement the Meta Conversions API, the Meta Marketing API or the Sklik API. It never adds an email address, a phone number or a postal address on its own. If an application puts those values into an event, that is the application's decision.
 
-- [Fathom](https://usefathom.com/): built by some fellow Laravel community members!
-- [Plausible](https://plausible.io/): made and hosted in the EU.
-- [Pirsch](https://pirsch.io/): made and hosted in the EU (Germany).
-- [Swetrix](https://swetrix.com): made in the UK, hosted in the EU.
-- ... want to add a useful competitor to this list? Open an issue!
+## Contents
 
-The main advantage of using these alternatives is that you could avoid asking for explicit consent altogether since you would not use any cookies that aren't strictly necessary. This will always be better for your application's accessibility and user experience.
+- [Requirements](#requirements)
+- [Install](#install)
+- [Layout](#layout)
+- [Sites](#sites)
+- [Categories and Consent Mode](#categories-and-consent-mode)
+- [Services](#services)
+- [Your own service](#your-own-service)
+- [Events](#events)
+- [JavaScript](#javascript)
+- [Consent log](#consent-log)
+- [Banner](#banner)
+- [Content Security Policy](#content-security-policy)
+- [Translations](#translations)
+- [License](#license)
 
-Nevertheless, this package provides all the tools you'll need to cover a proper EU-compliant cookies policy:
+## Requirements
 
-- Cookies registration & configuration
-- Blade views & translation files for consent alerts & pop-ups
-- Blade directives & Facade methods making your life easier
-- JavaScript code that will enhance front-end user experience
+- PHP 8.5
+- Laravel 13
 
-We've built this package with flexibility in our mind: you'll be able to customize content, behavior and styling as you wish. Here is what it looks like out of the box:
+Livewire is optional. Without it, the banner is a normal form and works with JavaScript turned off.
 
-![Laravel Cookie Consent in action](https://raw.githubusercontent.com/whitecube/laravel-cookie-consent/main/laravel-cookie-consent.gif)
-
-## Table of contents
-
-1. [Installation](#installation)
-2. [Usage](#usage)
-3. [Multi-site](#multi-site)
-    - [Configuring sites](#configuring-sites)
-    - [Third-party services](#third-party-services)
-    - [Site-scoped cookies](#site-scoped-cookies)
-4. [Registering cookies](#registering-cookies)
-    - [Choosing a cookie category](#choosing-a-cookie-category)
-    - [Cookie definition](#cookie-definition)
-5. [Checking for consent](#checking-for-consent)
-    - [Using the Cookies facade](#using-the-cookies-facade)
-    - [Using dependency injection](#using-dependency-injection)
-6. [Customization](#customization)
-    - [The views](#the-views)
-    - [Styling](#styling)
-    - [Javascript](#javascript)
-    - [Textual content and translations](#textual-content-and-translations)
-7. [A few useful tips](#a-few-useful-tips)
-    - [Cookie Policy Details Page](#cookie-policy-details-page)
-    - [Let your users change their mind](#let-your-users-change-their-mind)
-    - [Storing user preferences for multiple sub-domains](#storing-user-preferences-for-multiple-sub-domains)
-    - [Keep it accessible](#keep-it-accessible)
-
-## Installation
+## Install
 
 ```bash
-composer require whitecube/laravel-cookie-consent
+composer require sloukapetr/laravel-cookie-consent
+php artisan vendor:publish --tag=cookie-consent-config
+php artisan vendor:publish --tag=cookie-consent-assets
+php artisan vendor:publish --tag=cookie-consent-migrations
+php artisan migrate
 ```
 
-This package will auto-register its service provider.
+Publish the views or the translations only when you want to change the text or the markup:
 
-## Usage
-
-First, publish the package's files:
-
-1. Publish the `CookiesServiceProvider` file: `php artisan vendor:publish --tag=cookieconsent-provider`
-2. Register the Service Provider in your application. For applications using Laravel 9 or 10, add the Service Provider to the `providers` array in `config/app.php`:
-    ```php
-    'providers' => ServiceProvider::defaultProviders()->merge([
-        // ...
-        App\Providers\RouteServiceProvider::class,
-        // IMPORTANT: add the following line AFTER "App\Providers\RouteServiceProvider::class,"
-        App\Providers\CookiesServiceProvider::class,
-    ])->toArray(),
-    ```
-
-    For applications running Laravel 11 and above, add the Service Provider to the array in `bootstrap/providers.php`:
-    ```php
-    return [
-        App\Providers\AppServiceProvider::class,
-        App\Providers\CookiesServiceProvider::class,
-    ];
-    ```
-3. Publish the configuration file: `php artisan vendor:publish --tag=cookieconsent-config`
-
-If you want to customize the consent modal's views:
-
-1. Publish the customizable views: `php artisan vendor:publish --tag=cookieconsent-views`
-2. Publish the translation files: `php artisan vendor:publish --tag=cookieconsent-lang`
-3. Publish the compiled script and stylesheet: `php artisan vendor:publish --tag=cookieconsent-assets`
-
-Everything at once: `php artisan vendor:publish --tag=cookieconsent`.
-
-More on [customization](#customization) below.
-
-Now, we'll have to register and configure the used cookies in the freshly published `App\Providers\CookiesServiceProvider::registerCookies()` method:
-
-```php
-namespace App\Providers;
-
-use Whitecube\LaravelCookieConsent\Consent;
-use Whitecube\LaravelCookieConsent\CookiesRegistrar;
-use Whitecube\LaravelCookieConsent\CookiesServiceProvider as ServiceProvider;
-
-class CookiesServiceProvider extends ServiceProvider
-{
-    /**
-     * Define the cookies users should be aware of.
-     */
-    protected function registerCookies(CookiesRegistrar $cookies): void
-    {
-        // Register Laravel's base cookies under the "required" cookies section:
-        $cookies->essentials()
-            ->session()
-            ->csrf();
-
-        // Register custom cookies under the pre-existing "optional" category:
-        $cookies->optional()
-            ->name('darkmode_enabled')
-            ->description('This cookie helps us remember your preferences regarding the interface\'s brightness.')
-            ->duration(120)
-            ->accepted(fn(Consent $consent, MyDarkmode $darkmode) => $consent->cookie(value: $darkmode->getDefaultValue()));
-    }
-}
+```bash
+php artisan vendor:publish --tag=cookie-consent-views
+php artisan vendor:publish --tag=cookie-consent-lang
 ```
 
-Third-party services such as Google Analytics are not registered here: they are declared per site in `config/cookieconsent.php`, see [Multi-site](#multi-site) below.
+The stylesheet is published into `public/vendor/cookie-consent/cookie-consent.css`. Link it once in the layout.
 
-This method runs once per request, for the site matching the incoming hostname.
+## Layout
 
-More details on the available [cookie registration](#registering-cookies) methods below.
-
-Then, let's add consent scripts and modals to the application's views using the following blade directives:
-
-- `@cookieconsentscripts`: used to add the package's default JavaScript and any third-party scripts you need to get the end-user's consent for.
-- `@cookieconsentview`: used to render the alert or pop-up view.
+Put `@cookieConsentHead` in `<head>`, before any measurement tag you write yourself. Put `@cookieConsentBanner` at the end of `<body>`.
 
 ```blade
-<!DOCTYPE html>
-<html lang="en">
 <head>
-    <!-- ... -->
-    @cookieconsentscripts
+    <link rel="stylesheet" href="{{ asset('vendor/cookie-consent/cookie-consent.css') }}">
+    @cookieConsentHead
 </head>
 <body>
-    <!-- ... -->
-    @cookieconsentview
+    @cookieConsentBanner
 </body>
-</html>
 ```
 
-## Multi-site
+`@cookieConsentHead` prints the Consent Mode default and, when the choice allows it, the service tags. `@cookieConsentBanner` prints the bar while a choice is still needed, then the JSON config and the script. When the host matches no site, both directives print nothing.
 
-A single Laravel application can serve any number of websites, each one with its own consent cookie, cookie policy and third-party services. Consent given on one hostname never leaks onto another, since every site stores its own, distinctly named cookie.
+To open the bar again later:
 
-### Configuring sites
+```blade
+<x-cookie-consent::settings-link>Cookie settings</x-cookie-consent::settings-link>
+```
 
-Sites are declared in `config/cookieconsent.php` and matched against the incoming request's hostname. The first matching site wins, so catch-all entries go last.
+With JavaScript the link opens the bar. Without JavaScript it goes to `GET /cookie-consent`, which shows the same form. `POST /cookie-consent` stores the choice (`accept_all`, `reject_all` or `save`) and is limited to 30 requests a minute per IP. A normal form post redirects back. A request that asks for JSON gets the new decision, the signals, the scripts to insert and the cookies to delete.
+
+When Livewire is installed you can render `<livewire:cookie-consent />` instead of `@cookieConsentBanner`. Use one of them, not both. The component stores the choice through the same action and dispatches `cookie-consent-stored`.
+
+## Sites
+
+The first matching host wins. Keep a catch-all (`*`) last. A host can be exact, a wildcard (`*.example.test` does not match `example.test`) or a reference to another config value (`@app.url`). When nothing matches, there is no bar and there are no tags.
 
 ```php
 'sites' => [
-    'acme' => [
-        'hosts' => ['@app.domains.acme', 'acme.test', '*.dev.acme.com', 'www.acme.com'],
-        'cookie' => ['name' => null, 'duration' => (60 * 24 * 365), 'domain' => null],
-        'policy' => 'acme.cookies',
+    'example' => [
+        'hosts' => ['example.test'],
+        'name' => 'Example',
+        'consent_version' => 1,
+        'policy' => 'https://example.test/cookies',
+        'legacy_cookies' => [],
+        'ads_data_redaction' => false,
+        'url_passthrough' => false,
+        'lifetime' => [
+            'accepted_days' => 365,
+            'rejected_days' => 180,
+        ],
         'services' => [
-            'google_analytics' => ['id' => env('GOOGLE_ANALYTICS_ID_ACME')],
+            'google_tag_manager' => [
+                'id' => env('COOKIE_CONSENT_GTM_ID'),
+                'load' => 'after_consent',
+            ],
+            'google_analytics' => [
+                'id' => env('COOKIE_CONSENT_GA_ID'),
+                'category' => 'statistics',
+            ],
         ],
     ],
-    'globex' => [
-        'hosts' => ['@app.domains.globex', 'globex.test', 'www.globex.org'],
-        'policy' => 'https://www.globex.org/cookies',
+    'shop' => [
+        'hosts' => ['shop.example.test'],
+        'name' => 'Example shop',
+        'consent_version' => 1,
+        'policy' => 'https://shop.example.test/cookies',
         'services' => [
-            'meta_pixel' => ['id' => env('META_PIXEL_ID_GLOBEX')],
+            'google_ads' => [
+                'id' => env('COOKIE_CONSENT_ADS_ID'),
+                'category' => 'marketing',
+                'conversions' => [
+                    'purchase' => env('COOKIE_CONSENT_ADS_PURCHASE_LABEL'),
+                ],
+            ],
+            'meta_pixel' => [
+                'id' => env('COOKIE_CONSENT_META_PIXEL_ID'),
+                'category' => 'marketing',
+                'events' => [
+                    'purchase' => 'Purchase',
+                ],
+            ],
+            'sklik' => [
+                'sem_id' => env('COOKIE_CONSENT_SKLIK_SEM_ID'),
+                'category' => 'marketing',
+                'load' => 'after_consent',
+                'events' => [
+                    'purchase' => 'purchase',
+                ],
+            ],
         ],
     ],
 ],
 ```
 
-Hostnames accept literal values, wildcards (`*.acme.com`, `*` for anything) and references to other config values prefixed with `@`. The latter lets you reuse the exact values already powering your `Route::domain()` groups:
+`policy` may be a route name, an absolute URL, or a map of locales. The current locale is used first, then the fallback locale, then the first non-empty value. `name` is the site name in the banner title.
 
-```php
-Route::domain(config('app.domains.acme'))->group(function () {
-    // ...
-});
-```
+`consent_version` is an integer. Raising it shows the bar again, because the stored choice no longer matches. `legacy_cookies` lists cookie names that are deleted whenever a new choice is stored.
 
-Entries resolving to `null` are silently ignored, so referencing an environment that is not configured everywhere is safe.
+The choice is one encrypted cookie, `cookie_consent` unless the site sets another name. Laravel's `EncryptCookies` middleware leaves that cookie alone, because the package encrypts the payload itself. Inside it are an id, the version, the decision (`all`, `necessary` or `custom`), the categories and the expiry. A choice that enables an optional category lasts `lifetime.accepted_days` (365). A refusal lasts `lifetime.rejected_days` (180). Necessary cookies cannot be turned off. A damaged cookie, a wrong version or a past expiry means there is no choice and the bar is shown again.
 
-When `cookie.name` is left empty it is derived from the site key: `acme` becomes `acme_cookie_consent`. `policy` accepts either a route name or an absolute URL, which is handy when the policy route lives inside another domain group.
+## Categories and Consent Mode
 
-The active site is available anywhere through its facade:
+Default categories:
 
-```php
-use Whitecube\LaravelCookieConsent\Facades\Site;
+| Category | Signals |
+|---|---|
+| necessary (always on) | `security_storage` |
+| preferences | `functionality_storage`, `personalization_storage` |
+| statistics | `analytics_storage` |
+| marketing | `ad_storage`, `ad_user_data`, `ad_personalization` |
 
-Site::key();                       // 'acme'
-Site::is('acme', 'globex');        // true
-Site::current()->cookieName();     // 'acme_cookie_consent'
-Site::current()->get('services.google_analytics.id');
-```
+A signal is granted when at least one accepted category lists it. Before a choice, every signal except `security_storage` is denied. Google does not remember the update, so a page with a valid choice prints `gtag('consent', 'update', …)` again. An unknown signal name in the config throws.
 
-### Third-party services
+This is Consent Mode v2. It is not an account and it is not an API. `ad_user_data` and `ad_personalization` are required for Google to accept ads measurement in the EEA.
 
-Services listed under a site's `services` key are registered automatically: their cookies are documented in the consent modal and their scripts are only ever injected once the user consented to the matching category. A service whose `id` is empty is skipped, which is how you disable it for a given site.
+`wait_for_update` defaults to 500 milliseconds. `ads_data_redaction` and `url_passthrough` belong to the site and default to false. When one of them is true, the package prints `gtag('set', …)` immediately after the consent default. When it is false, that call is not printed.
 
-Four drivers ship with the package:
+The default mode is basic: a tag is inserted only after the visitor allows its category. Advanced mode loads the tag immediately, with the signals denied, so Google can model the missing hits. It happens only when a site sets `google_tag_manager.load` to `immediate`. Treat that as a deliberate exception.
 
-| Driver | Category | Notes |
+A category with no enabled service is hidden. Necessary is always shown. Set `banner.show_empty_categories` to true to show the empty ones too. A site may also list `categories` and show only those keys.
+
+If a site has both a Tag Manager id and a direct Analytics id, neither tag is removed. The package writes one log warning per request, because page views can be counted twice.
+
+## Services
+
+An empty id disables a service. IDs belong in the environment of the application.
+
+| Key | Category | What it does |
 |---|---|---|
-| `google_analytics` | analytics | accepts `anonymize_ip` |
-| `hotjar` | analytics | |
-| `meta_pixel` | marketing | |
-| `sklik` | marketing | accepts a `cookies` map (`name => minutes`) |
+| `google_tag_manager` | any optional category | Loads after the visitor allows at least one optional category. `load` is `after_consent` (default) or `immediate`. |
+| `google_analytics` | statistics | gtag.js. Cookies `_ga` and `_ga_*`. |
+| `google_ads` | marketing | gtag.js with an `AW-` id. Cookies `_gcl_*`. Conversion labels live under `conversions` or `conversion_label`. |
+| `meta_pixel` | marketing | `fbq('consent', 'revoke')` runs before `fbq('init')`. After marketing consent, `fbq('consent', 'grant')`. Cookies `_fbp` and `_fbc`. |
+| `sklik` | marketing | Seznam Event Measurement. One `sem_id`. The script is `https://l.seznam.cz/sul.js`. |
+
+Sklik is not the old `rc.js` retargeting script. Consent is `SEM('updateConsent', { consent_mode })` with the same signals as Consent Mode. Events are `SEM('track', …)`. Personal data is sent only with `SEM('updateUserData', …)`, and only when the application passed those fields. They are not placed inside `track`.
+
+`load: after_consent` (the default) prints `sul.js` only after marketing consent. `load: always` prints it even before a choice, with the ad signals denied. Revoking marketing calls `updateConsent` again with those signals denied. The cookies Sklik reports are `sid` and `udid`.
+
+Every inserted script has `data-cookie-consent` and `data-category`, so the browser script can remove it when that category is revoked.
+
+## Your own service
+
+Register a driver, then use its name under `sites.*.services`. The closure receives that site's config array.
 
 ```php
-'services' => [
-    'google_analytics' => ['id' => env('GOOGLE_ANALYTICS_ID_ACME'), 'anonymize_ip' => true],
-    'hotjar' => ['id' => env('HOTJAR_ID_ACME')],
-    'meta_pixel' => ['id' => env('META_PIXEL_ID_ACME')],
-    'sklik' => ['id' => env('SKLIK_RTG_ID_ACME'), 'cookies' => ['sid' => 60 * 24 * 30]],
-],
-```
-
-Register your own driver from any service provider:
-
-```php
-use Whitecube\LaravelCookieConsent\Consent;
-use Whitecube\LaravelCookieConsent\CookiesRegistrar;
-use Whitecube\LaravelCookieConsent\Facades\Cookies;
-
-Cookies::extendService('hotjar', fn(CookiesRegistrar $cookies, array $config) => $cookies
-    ->analytics()
-    ->name('_hjSession')
-    ->duration(30)
-    ->accepted(fn(Consent $consent) => $consent->script('<script>/* ' . $config['id'] . ' */</script>'))
-);
-```
-
-An unknown service name throws an exception at registration time, so configuration typos surface immediately.
-
-### Site-scoped cookies
-
-Cookies that only exist on one of your websites can be wrapped in `forSite()`:
-
-```php
-protected function registerCookies(CookiesRegistrar $cookies): void
-{
-    $cookies->essentials()->session()->csrf();
-
-    $cookies->forSite('acme', function (CookiesRegistrar $cookies) {
-        $cookies->optional()
-            ->name('acme_layout')
-            ->description('Remembers the preferred portal layout.')
-            ->duration(60 * 24 * 30);
-    });
-
-    $cookies->forSite(['acme', 'globex'], function (CookiesRegistrar $cookies) {
-        // ...
-    });
-}
-```
-
-## Registering cookies
-
-This package aims to centralize cookie declaration and documentation at the same place in order to keep projects maintainable. However, the suggested methodology is not mandatory. If you wish to queue cookies or execute code upon consent somewhere else in your app's codebase, feel free to do so: we have a few available methods that can come in handy when you'll need to [check if consent has been granted](#checking-for-consent) during the request's lifecycle.
-
-### Choosing a cookie category
-
-All registered cookies are attached to a Cookie Category, which is a convenient way to group cookies under similar topics. The aimed objective is to add usability to the detailed information views by providing understandable and summarized sections.
-
-Instead of consenting each cookie individually, users grant consent to those categories. All cookies included in such a consented category will automatically be considered as given explicit consent to.
-
-There are 3 base categories included in this package:
-
-1. `Cookies::essentials()`: lists all cookies that add required functionality to the app. This category cannot be opted-out and automatically contains the package's consent cookie.
-    - `Cookies::essentials()->session()`: registers Laravel's "session" cookie (defined in your app's `session.cookie` configuration) ;
-    - `Cookies::essentials()->csrf()`: registers [Laravel's "XSRF-TOKEN"](https://laravel.com/docs/10.x/csrf) cookie.
-2. `Cookies::analytics()`: lists all cookies used for statistics and data collection.
-    - `Cookies::analytics()->google(string $trackingId, bool $anonymizeIp)`: automatically lists all Google Analytics' cookies. **This will also automatically register Google Analytics' JS scripts and inject them to the layout's `<head>` only when consent is granted.** Convenient, huh?
-3. `Cookies::optional()`: lists all cookies that serve some kind of utility feature. Since this category can ben opted-out, linked features should always check if consent has been granted before queuing or relying on their cookies.
-
-You are free to add as many custom categories as you want. To do so, simply call the `category(string $key, ?Closure $maker = null)` method on the `Cookies` facade:
-
-```php
-use Whitecube\LaravelCookieConsent\Facades\Cookies;
-
-$category = Cookies::category(key: 'my-custom-category');
-```
-
-The optional second parameter, `Closure $maker`, can be used to define a custom `CookiesCategory` instance:
-
-```php
-use Whitecube\LaravelCookieConsent\Facades\Cookies;
-
-$category = Cookies::category(key: 'my-custom-category', maker: function(string $key) {
-    return new MyCustomCategory($key);
-});
-```
-
-Custom category classes should extend `Whitecube\LaravelCookieConsent\CookiesCategory`.
-
-Once defined, custom categories can be accessed using their own camel-case method:
-
-```php
-use Whitecube\LaravelCookieConsent\Facades\Cookies;
-
-$category = Cookies::myCustomCategory();
-```
-
-In order to add human-readable titles and descriptions to categories, you should insert new lines to the `cookieConsent::cookies.categories.[category-key]` translations. More information on [translations](#textual-content-and-translations) below.
-
-```php
-return [
-    // ...
-    'categories' => [
-        // ...
-        'my-custom-category' => [
-            'title' => 'My custom category of cookies',
-            'description' => 'A short description of what these cookies are meant for.',
-        ],
-        // ...
-    ],
-];
-```
-
-### Cookie definition
-
-Once a category has been targetted, you can start defining cookies in it using the following methods:
-
-```php
-Cookies::essentials()               // Targetting a category
-    ->name('darkmode_enabled')      // Defining a cookie
-    ->description('Lorem ipsum')    // Adding the cookie's description for display
-    ->duration(120);                // Adding the cookie's lifetime in minutes
-```
-
-Using these methods you'll have to define each cookie by calling a category each time. For convenience it is also possible to chain cookie definitions using the chainable `cookie(Closure|Cookie $cookie)` method:
-
-```php
-use Whitecube\LaravelCookieConsent\Cookie;
-
-Cookies::essentials()               // Targetting a category
-    ->cookie(function(Cookie $cookie) {
-        $cookie->name('darkmode_enabled')       // Defining a cookie
-            ->description('Lorem ipsum')        // Adding the cookie's description for display
-            ->duration(120);                    // Adding the cookie's lifetime in minutes
-    })
-    ->cookie(function(Cookie $cookie) {
-        $cookie->name('high_contrast_enabled')  // Defining a cookie
-            ->description('Lorem ipsum')        // Adding the cookie's description for display
-            ->duration(60 * 24 * 365);          // Adding the cookie's lifetime in minutes
-    });
-```
-
-#### `name(string $name)`
-
-Required. Defines the cookie name. It is used for display and as the actual cookie "key" when setting the cookie.
-
-#### `description(string $description)`
-
-Optional. Adds a textual description for the cookie. It is used for display only.
-
-#### `duration(int $minutes)`
-
-Required. Defines the cookie's lifetime in minutes. It is used for display and for the actual cookie expiration date when setting the cookie.
-
-#### `accepted(Closure $callback)`
-
-The optional "accepted" callback gets invoked when consent is granted to the category a cookie is attached to. This happens once the user configures their cookie preferences but also each time an incoming request is handled afterwards.
-
-The callback receives at least one parameter, `Consent $consent`, which is an object used to configure consent output:
-
-- `script(string $tag)`: defines a script tag that will be added to the layout's `<head>` only when consent has been granted ;
-- `cookie(string $value, ?string $path = null, ?string $domain = null, ?bool $secure = null, bool $httpOnly = true, bool $raw = false, ?string $sameSite = null)`: defines a cookie that will be added to the response when consent has been granted. Note that it doesn't need a name and a duration anymore since those settings have already been defined using the `name()` and `duration()` methods described above.
-
-```php
-use Whitecube\LaravelCookieConsent\Consent;
-
-$cookie->accepted(function(Consent $consent) {
-    $consent->cookie(value: 'off')->script('<script src="' . asset('js/darkmode.js') . '"></script>');
-});
-```
-
-Other parameters can be type-hinted and will be resolved by Laravel's Service Container:
-
-```php
-use App\Services\MyDependencyService;
-use Whitecube\LaravelCookieConsent\Consent;
-
-$cookie->accepted(function(Consent $consent, MyDependencyService $service) {
-    $consent->script($service->getScriptTag());
-});
-```
-
-#### `refused(Closure $callback)`
-
-The counterpart of `accepted()`: it runs as long as consent has **not** been granted, on every request. Some services require an explicit "no consent" signal rather than silence — Seznam Sklik for instance mandates a retargeting hit carrying `consent: 0` before consent and `consent: 1` after it, and Google Consent Mode works the same way.
-
-```php
-use Whitecube\LaravelCookieConsent\Consent;
-
-$cookie->refused(function(Consent $consent) {
-    $consent->script('<script>/* signal that consent was not granted */</script>');
-});
-```
-
-Only scripts are collected here: cookies defined in a refusal callback are deliberately discarded, since nothing may be stored without consent.
-
-#### Custom cookie attributes
-
-When building your own cookie notice designs, you might need extra attributes on the `Cookie` instances. We've got you covered!
-
-```php
-$cookie->color = 'warning';
-
-echo $cookie->color; // "warning"
-```
-
-Behind the scenes, these magic attributes use the `setAttribute` and `getAttribute` methods:
-
-```php
-$cookie->setAttribute('icon', 'brightness');
-
-echo $cookie->getAttribute('icon'); // "brightness"
-```
-
-But since all other cookie definition methods are chainable, you can also call custom attributes as chainable methods:
-
-```php
-$cookie->subtitle('Darkmode preferences')->checkmark(true);
-
-echo $cookie->subtitle; // "brightness"
-echo $cookie->checkmark ? 'on' : 'off'; // "on"
-```
-
-## Checking for consent
-
-There are several ways to check for explicit user consent, each of them being useful in different contexts.
-
-### Using the `Cookies` facade
-
-The `Cookies` facade is automatically discovered when installing this package.
-
-```php
-use Whitecube\LaravelCookieConsent\Facades\Cookies;
-
-if(Cookies::hasConsentFor('my_cookie_name')) {
-    // ...
-}
-```
-
-### Using dependency injection
-
-Useful when working with methods resolved by Laravel's Service Container:
-
-```php
-use Whitecube\LaravelCookieConsent\CookiesManager;
-
-class FooController
-{
-    public function __invoke(CookiesManager $cookies)
+use SloukaPetr\CookieConsent\Facades\CookieConsent;
+use SloukaPetr\CookieConsent\Services\BaseService;
+
+CookieConsent::extend('mine', function (array $config) {
+    return new class($config) extends BaseService
     {
-        if($cookies->hasConsentFor('my_cookie_name')) {
-            // ...
+        public function __construct(array $config)
+        {
+            parent::__construct('mine', $config);
         }
-    }
-}
+
+        public function category(): ?string
+        {
+            return 'statistics';
+        }
+    };
+});
 ```
 
-## Customization
+An unknown service key throws `Unknown cookie consent service [name]`.
 
-Cookie notices are boring and this package's default design is no different. It has been built in a robust, accessible and neutral way so it could serve as many situations as possible.
+## Events
 
-However, this world shouldn't be a boring place and even if cookie notices are part of a project's legal requirements, why not use it as an opportunity to bring a smile to your audience's face? Cookie modals are now integrated in every digital platform's user experience and therefore they should blend in accordingly: that's why we've built this package with full flexibility in our mind.
-
-### The views
-
-A good starting point is to take a look at this package's default markup. If not already published, you can access the views using `php artisan vendor:publish --tag=cookieconsent-views`, this will copy our blade files to your app's `resources/views/vendor/cookie-consent` directory.
-
-Here you can express your unlimited creativity and push the boundaries of conventionnal Cookie notices or popups. 
-
-When rendered, the view has access to these variables:
-
-- `$policy`: the URL to your app's Cookie Policy page when defined. To do so, take a look at the package's `cookieconsent.php` configuration file.
-- `$cookies`: the registered cookie categories with their attached cookie definitions.
-
-In order to add buttons, we'd recommend using the package's `@cookieconsentbutton()` blade directive:
-
-- `@cookieconsentbutton('accept.all')`: renders a button targetting this package's "consent to all cookies" API route ;
-- `@cookieconsentbutton('accept.essentials')`: renders a button targetting this package's "consent to essential cookies only" API route ;
-- `@cookieconsentbutton('accept.configuration')`: renders a button targetting this package's "consent to custom cookies selection" API route. Beware that this route requires the selected cookie categories as the request's payload ;
-- `@cookieconsentbutton('reset')`: renders a button targetting this package's "reset cookie configuration" API route.
-- `@cookieconsentbutton('settings')`: renders a button that opens the current cookie settings without resetting the existing consent.
-
-### Styling
-
-As you probably noticed, we've included our design's CSS directly in the `cookies.blade.php` view using a `<style>` tag. You can move, remove or replace it if needed. In fact, we'd recommend adding your own styles using a proper CSS file loaded in the layout's `<head>` using a `<link>` tag or by adding Tailwind classes to the HTML markup.
-
-Our CSS is compiled from a SASS file included in this package's `resources/scss` directory. If that fits your workflow, feel free to use it as a starting point for your own implementation.
-
-Buttons in this package are designed to be easily customizable.  
-You can pass an array of attributes directly to the `@cookieconsentbutton` component:
-
-```blade
-@cookieconsentbutton(
-    action: 'reset',
-    label: 'Manage cookies',
-    attributes: [
-        'id' => 'reset-button',
-        'class' => 'btn'
-    ]
-)
-```
-
-In this example:
-
-* The wrapping `<form>` element will receive the `btn` class.
-* The generated `<button>` itself will always have the `__link` added to the form class.
-
-With this setup, you can freely customize your button styles using pseudo-classes like `:hover`, `:focus`, while keeping a clean and maintainable structure.
-
-For other changes, don't forget [you can publish the package views](#the-views).
-
-### Javascript
-
-Keep in mind that cookie notices are supposed to work when Javascript is disabled. This package's base design only uses Javascript as an extra layer for a smoother User Experience, but its features do not rely on it. 
-
-Since most implementations have the same needs, we've separated our Javascript code into two parts: 
-
-1. A reusable Javascript library: automatically loaded via the `@cookieconsentscripts` blade directive, it is used to perform AJAX requests (using Axios) for all the existing API routes:
-    - `LaravelCookieConsent.acceptAll()`
-    - `LaravelCookieConsent.acceptEssentials()`
-    - `LaravelCookieConsent.configure(data)`
-    - `LaravelCookieConsent.reset()`
-2. A script implementing said library for our base design. Like our basic styling tag, this script is directly included in the `cookies.blade.php` view using a `<script>` tag. Feel free to remove it and add your own interactivity logic.
-
-### Textual content and translations
-
-Most of the displayed strings are defined in the `cookieConsent::cookies` translation files. The package ships with a few supported locales, but if yours is not yet included we would greatly appreciate a PR.
-
-If not already published, you can edit or fill the translation files using `php artisan vendor:publish --tag=cookieconsent-lang`, this will copy our translation files to your app's `vendor/cookieConsent` "lang" path.
-
-## A few useful tips
-
-> **Disclaimer**: We are not lawyers. Always check with your legal partners which rules may apply to your project.
-
-### Cookie Policy Details Page
-
-Your website will need a dedicated "Cookie Policy" page containing extensive information about cookies, how and why they're used, etc. These pages also explain in detail which cookies are included. In order to keep these pages automatically up-to-date, keep in mind that this package can be used anywhere in your application using the `Whitecube\LaravelCookieConsent\Facades\Cookies` facade:
-
-```blade
-<h1>Cookie Policy</h1>
-
-<p>...</p>
-
-<h2>How do we use cookies?</h2>
-
-@foreach(Cookies::getCategories() as $category)
-<table>
-    <caption>{{ $category->title }}</caption>
-    <thead>
-        <tr>
-            <th>Cookie</th>
-            <th>Description</th>
-            <th>Duration</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($category->getCookies() as $cookie)
-        <tr>
-            <td>{{ $cookie->name }}</td>
-            <td>{{ $cookie->description }}</td>
-            <td>{{ \Carbon\Carbon::now()->diffForHumans(\Carbon\Carbon::now()->addMinutes($cookie->duration), true) }}</td>
-        </tr>
-        @endforeach
-    </tbody>
-</table>
-@endforeach
-
-<p>...</p>
-```
-
-### Let your users change their mind
-
-Users should be able to change their consent settings at any time. No worries, with this package it is quite simple to achieve: generate a button that will reset the user's cookies and show the consent modal again.
-
-```blade
-@cookieconsentbutton('reset')
-```
-
-This will output a fully functional consent reset button. If you wish to customize it, you can pass it the following parameters:
-
-```blade
-@cookieconsentbutton(action: 'reset', label: 'Manage cookies', attributes: ['id' => 'reset-button', 'class' => 'btn'])
-```
-
-Or, for even more customization, you can change its template situated in `resources/views/vendor/cookie-consent/button.blade.php` (you'll have to publish the package's views first). Keep in mind that this template is used for all button components in this package, including the "Accept all", "Accept essentials" and "Save configuration" buttons.
-
-If you're wondering why these buttons are wrapped in a `form` element: this way they'll work when JavaScript is disabled whilst preventing browser link prefetching.
-
-### Storing user preferences for multiple sub-domains
-
-By default, this package will store the user's preferences for the current domain. If you wish to prompt for consent only once and keep the user's choice across multiple sub-domains, you'll have to configure the `cookieconsent.cookie.domain` setting (located in `config/cookieconsent.php`) as follows:
+Queue an event during a request. The next rendered banner prints it once, and only if that category is allowed. Without consent the event is dropped. It does not wait for a later choice.
 
 ```php
-'cookie' => [
-    // ...
-    'domain' => '.mydomain.com', // notice the leading "."
-],
+use SloukaPetr\CookieConsent\Facades\CookieConsent;
+
+CookieConsent::event('purchase', [
+    'value' => 49,
+    'currency' => 'EUR',
+    'transaction_id' => '1001',
+], 'marketing');
 ```
 
-### Injecting the cookies inside a legal page
+The package does not change the data you pass. The same call also prints `gtag('event', 'conversion', { send_to })` when Google Ads has a label for `purchase`. Meta and Sklik receive it only when their `events` map names that event. For Sklik, personal fields (`em`, `ph`, `fn`, `ln`, `ge`, `db`, `ct`, `zp`, `sr`, `country`) go to `SEM('updateUserData', …)` first and are left out of `SEM('track', …)`.
 
-To provide detailed cookie information within a legal page, such as a terms of service or privacy policy page, you can inject a formatted table listing cookie names, descriptions, and durations. 
+In the browser the same rule applies:
 
-This can be done using the `@cookieconsentinfo` Blade directive, or you can place the directive directly within a WYSIWYG editor and later replace it using the following method:
-```blade
-{!! Cookies::replaceInfoTag($wysiwyg) !!}
+```js
+CookieConsent.track('purchase', {value: 49, currency: 'EUR'}, 'marketing');
 ```
-This will automatically generate and insert the required cookie information, ensuring your legal documentation remains up-to-date and compliant.
 
+## JavaScript
 
-### Keep it accessible
+The package ships one script, with no jQuery, no Axios and no build. `assets.javascript` is `inline` by default. Set it to `file` to load `public/vendor/cookie-consent/cookie-consent.js` instead.
 
-When defining your own views & styles, keep in mind that cookie notices are obstacles for the application's overall accessibility. Also, they should work even when JavaScript is not enabled, that's why this package mainly works using API routes and AJAX calls in order to enhance user experience.
+| Call | Effect |
+|---|---|
+| `CookieConsent.get()` | `{decision, categories, signals}`, or `null` when there is no choice |
+| `CookieConsent.open()` | Opens the bar on the settings |
+| `CookieConsent.track(name, data, category)` | Sends an event when that category is allowed |
 
----
+After a choice is stored, the script updates Consent Mode, pushes `cookie_consent_update` to `dataLayer` (the name is `events.data_layer`), deletes the revoked cookies, removes scripts of revoked services, inserts the newly allowed ones and closes the bar. It dispatches `cookie-consent:updated` on `window`. It listens for `cookie-consent:open-settings`. A failed request leaves the bar open and shows a generic error.
 
-## Development roadmap
+Scripts printed by `@cookieConsentHead` carry `data-navigate-once`, so a Livewire `wire:navigate` does not run them a second time.
 
-We have a few ideas to further improve this package in the future. If you wish to add useful features, feel free to open a PR or an issue on this repository.
+## Consent log
 
-- Add a `reset` callback on the Cookies definition instances in order to handle consent withdrawal ;
-- Add blade conditions for easier consent and feature availability checking.
+Off by default. Turn it on with `log.enabled`. Each stored choice is then written to `cookie_consent_logs`: consent id, site, version, decision, categories, optional IP, optional user agent and optional user id. Refusing a category that was previously allowed is stored as `withdraw`. A database error is written to the log and does not block the choice.
 
-## 🔥 Sponsorships 
+`log.ip` is `anonymized` (the last IPv4 octet becomes `0`, IPv6 is kept to /48), `full` or `none`. `log.user_agent` defaults to false. `log.user_id` defaults to true and stores the authenticated user's id without a foreign key. `retention_days` defaults to 365.
 
-If you are reliant on this package in your production applications, consider [sponsoring us](https://github.com/sponsors/whitecube)! It is the best way to help us keep doing what we love to do: making great open source software.
+```bash
+php artisan cookie-consent:prune
+```
 
-## Contributing
+The command deletes rows older than `retention_days`. The daily schedule is registered only while the log is enabled.
 
-Feel free to suggest changes, ask for new features or fix bugs yourself. We're sure there are still a lot of improvements that could be made, and we would be very happy to merge useful pull requests. Thanks!
+`SloukaPetr\CookieConsent\Models\ConsentLog` is for reading. `forSite($key)` and `consentId($uuid)` filter the query.
 
-## Made with ❤️ for open source
+## Banner
 
-At [Whitecube](https://www.whitecube.be) we use a lot of open source software as part of our daily work.
-So when we have an opportunity to give something back, we're super excited!
+The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal: no overlay, no scroll lock, no close button that would count as a choice. Reject all and Accept all use the same class and the same size. Settings sits between them and expands inside the bar. On a narrow screen the bar stays within a third of the viewport height and the details scroll inside it.
 
-We hope you will enjoy this small contribution from us and would love to [hear from you](mailto:hello@whitecube.be) if you find it useful in your projects. Follow us on [Twitter](https://twitter.com/whitecube_be) for more updates!
+Nothing optional is checked beforehand. Necessary is checked and disabled. Opening the settings again shows the stored choice. The first layer includes the site name from `name` and the policy link.
+
+Colors, type, radius and shadow are CSS variables on `.cookie-consent`:
+
+| Variable | Role |
+|---|---|
+| `--cookie-consent-bg` | background |
+| `--cookie-consent-text` | text |
+| `--cookie-consent-muted` | secondary text |
+| `--cookie-consent-border` | top border |
+| `--cookie-consent-button` | both choice buttons |
+| `--cookie-consent-button-text` | label on those buttons |
+| `--cookie-consent-focus` | keyboard focus |
+| `--cookie-consent-radius` | button radius |
+| `--cookie-consent-shadow` | shadow |
+| `--cookie-consent-font` | font |
+
+Dark colors follow `prefers-color-scheme`. Set `banner.theme` to `light` or `dark` to force one. Publish the views when you need different markup. Publish the CSS when you want to replace the file instead of overriding the variables.
+
+## Content Security Policy
+
+`csp_nonce` may be a string or a callback:
+
+```php
+'csp_nonce' => fn () => Vite::cspNonce(),
+```
+
+Every script the package prints receives that nonce.
+
+## Translations
+
+The package ships `cs` and `en` for the bar, the categories and the service descriptions. There is no company name in those strings. Publish `cookie-consent-lang` to change them. The banner title uses the site `name`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

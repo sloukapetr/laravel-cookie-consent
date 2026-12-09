@@ -1,13 +1,11 @@
 {
     "name": "sloukapetr/laravel-cookie-consent",
-    "description": "Multi-site cookie consent for Laravel: one app, many hostnames, separate consent per domain.",
+    "description": "Cookie consent, Consent Mode and marketing tags for Laravel. One app, many sites.",
     "keywords": [
-        "whitecube",
         "laravel",
         "cookies",
         "gdpr",
-        "eu",
-        "compliant"
+        "consent"
     ],
     "license": "MIT",
     "authors": [
@@ -26,35 +24,42 @@
     ],
     "require": {
         "php": "^8.5",
-        "laravel/framework": "^13"
+        "laravel/framework": "^13.0"
     },
     "require-dev": {
-        "pestphp/pest": "^3.7",
-        "mockery/mockery": "^1.5",
+        "laravel/pint": "^1.27",
+        "livewire/livewire": "^4.1",
         "orchestra/testbench": "^11.0",
-        "livewire/livewire": "^4.1"
+        "pestphp/pest": "^3.7|^4.0"
     },
-    "config": {
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
+    "suggest": {
+        "livewire/livewire": "Optional banner component. The package works with a plain POST form without it."
     },
     "autoload": {
         "psr-4": {
-            "Whitecube\\LaravelCookieConsent\\": "src/",
-            "Whitecube\\LaravelCookieConsent\\Tests\\": "tests/"
+            "SloukaPetr\\CookieConsent\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SloukaPetr\\CookieConsent\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Whitecube\\LaravelCookieConsent\\ServiceProvider"
+                "SloukaPetr\\CookieConsent\\CookieConsentServiceProvider"
             ],
             "aliases": {
-                "Cookies": "Whitecube\\LaravelCookieConsent\\Facades\\Cookies",
-                "CookieConsentSite": "Whitecube\\LaravelCookieConsent\\Facades\\Site"
+                "CookieConsent": "SloukaPetr\\CookieConsent\\Facades\\CookieConsent"
             }
         }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
     },
     "scripts": {
         "post-autoload-dump": [

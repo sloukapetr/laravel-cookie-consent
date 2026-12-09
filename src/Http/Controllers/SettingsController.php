@@ -1,18 +1,21 @@
 <?php
 
-namespace Whitecube\LaravelCookieConsent\Http\Controllers;
+namespace SloukaPetr\CookieConsent\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Whitecube\LaravelCookieConsent\CookiesManager;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
+use SloukaPetr\CookieConsent\Rendering\ConsentRenderer;
 
 class SettingsController
 {
-    public function __invoke(Request $request, CookiesManager $cookies)
+    public function __invoke(ConsentRenderer $renderer): Response|View
     {
-        return response()->json([
-            'status' => 'ok',
-            'scripts' => $cookies->getNoticeScripts(true),
-            'notice' => $cookies->getNoticeMarkup(),
-        ]);
+        $html = $renderer->banner(force: true);
+
+        if ($html === '') {
+            return response('', 404);
+        }
+
+        return response($html);
     }
 }
