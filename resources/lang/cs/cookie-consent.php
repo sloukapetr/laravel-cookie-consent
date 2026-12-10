@@ -24,6 +24,6 @@ return [
         'months' => '{1} :count měsíc|[2,4] :count měsíce|[5,*] :count měsíců',
         'years' => '{1} :count rok|[2,4] :count roky|[5,*] :count let',
         'session' => 'do zavření prohlížeče',
-        'consent' => ':accepted / :rejected',
+        'consent' => ':accepted, při odmítnutí :rejected',
     ],
 ];

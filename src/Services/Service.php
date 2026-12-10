@@ -24,6 +24,8 @@ interface Service
 
     public function name(): string;
 
+    public function description(): string;
+
     public function vendor(): string;
 
     public function policyUrl(): ?string;

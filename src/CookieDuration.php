@@ -57,13 +57,29 @@ class CookieDuration
     public static function consent(int $acceptedDays, int $rejectedDays): string
     {
         if ($acceptedDays === $rejectedDays) {
-            return self::days($acceptedDays);
+            return self::consentPart($acceptedDays);
         }
 
         return (string) __('cookie-consent::cookie-consent.duration.consent', [
-            'accepted' => self::days($acceptedDays),
-            'rejected' => self::days($rejectedDays),
+            'accepted' => self::consentPart($acceptedDays),
+            'rejected' => self::consentPart($rejectedDays),
         ]);
+    }
+
+    /**
+     * 365 and 366 days are twelve months. A multiple of 30 is that many months.
+     */
+    private static function consentPart(int $days): string
+    {
+        if ($days === 365 || $days === 366) {
+            return self::months(12);
+        }
+
+        if ($days > 0 && $days % 30 === 0) {
+            return self::months(intdiv($days, 30));
+        }
+
+        return self::days($days);
     }
 
     /**

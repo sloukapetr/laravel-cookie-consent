@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.4 - 2026-12-10
+
+- The consent cookie lifetime reads `12 months, 6 months if rejected` when acceptance lasts 365 days and refusal lasts 180 days.
+- A necessary service that only declares cookies is listed like the built-in rows: cookie name, description, lifetime. A service with no cookies keeps its name, description and policy link.
+
 ## 2.0.3 - 2026-12-10
 
 - The Necessary category lists the consent cookie, the Laravel session cookie and `XSRF-TOKEN`. Set `necessary_cookies.auto` to false to list only site services.

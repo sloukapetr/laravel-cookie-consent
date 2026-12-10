@@ -62,21 +62,43 @@
                                     </li>
                                 @endforeach
                                 @foreach ($categoryServices as $service)
-                                    <li>
-                                        <span>{{ $service->name() }}</span>
-                                        @if ($service->vendor() !== '')
-                                            <span>{{ $service->vendor() }}</span>
-                                        @endif
-                                        @if ($service->policyUrl())
-                                            <a href="{{ $service->policyUrl() }}">{{ __('cookie-consent::cookie-consent.vendor_policy') }}</a>
-                                        @endif
-                                        @foreach ($service->cookies() as $cookie)
-                                            <span>{{ $cookie['name'] }} ({{ \SloukaPetr\CookieConsent\CookieDuration::translate($cookie['duration']) }})</span>
-                                            @if (($cookie['description'] ?? '') !== '')
-                                                <span>{{ $cookie['description'] }}</span>
-                                            @endif
+                                    @php
+                                        $serviceCookies = $service->cookies();
+                                        $asCookieRows = $category->key === 'necessary'
+                                            && $serviceCookies !== []
+                                            && $service->vendor() === ''
+                                            && $service->policyUrl() === null;
+                                    @endphp
+                                    @if ($asCookieRows)
+                                        @foreach ($serviceCookies as $cookie)
+                                            <li>
+                                                <span>{{ $cookie['name'] }}</span>
+                                                @if (($cookie['description'] ?? '') !== '')
+                                                    <span>{{ $cookie['description'] }}</span>
+                                                @endif
+                                                <span>{{ \SloukaPetr\CookieConsent\CookieDuration::translate($cookie['duration']) }}</span>
+                                            </li>
                                         @endforeach
-                                    </li>
+                                    @else
+                                        <li>
+                                            <span>{{ $service->name() }}</span>
+                                            @if ($service->description() !== '')
+                                                <span>{{ $service->description() }}</span>
+                                            @endif
+                                            @if ($service->vendor() !== '')
+                                                <span>{{ $service->vendor() }}</span>
+                                            @endif
+                                            @if ($service->policyUrl())
+                                                <a href="{{ $service->policyUrl() }}">{{ __('cookie-consent::cookie-consent.vendor_policy') }}</a>
+                                            @endif
+                                            @foreach ($serviceCookies as $cookie)
+                                                <span>{{ $cookie['name'] }} ({{ \SloukaPetr\CookieConsent\CookieDuration::translate($cookie['duration']) }})</span>
+                                                @if (($cookie['description'] ?? '') !== '')
+                                                    <span>{{ $cookie['description'] }}</span>
+                                                @endif
+                                            @endforeach
+                                        </li>
+                                    @endif
                                 @endforeach
                             </ul>
                         @endif

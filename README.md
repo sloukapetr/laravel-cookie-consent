@@ -150,7 +150,7 @@ The choice is one encrypted cookie, `cookie_consent` unless the site sets anothe
 
 | Cookie | Name | Lifetime shown |
 |---|---|---|
-| Consent | `sites.*.cookie.name`, otherwise `cookie.name` | `lifetime.accepted_days` and `lifetime.rejected_days`. When they differ, both are shown as `365 days / 180 days`. The first number is a choice that allows an optional category. The second is a refusal. |
+| Consent | `sites.*.cookie.name`, otherwise `cookie.name` | `lifetime.accepted_days` and `lifetime.rejected_days`. 365 and 366 days are shown as 12 months. A multiple of 30 days is shown as months. When they differ, Czech reads `12 měsíců, při odmítnutí 6 měsíců` and English reads `12 months, 6 months if rejected`. |
 | Session | `session.cookie` | `session.lifetime` (minutes), as whole days, then whole hours, then minutes. `120` is `2 hours`. `session.expire_on_close` shows `until the browser closes`. |
 | CSRF | `XSRF-TOKEN` | The same lifetime as the session cookie. |
 

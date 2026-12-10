@@ -26,7 +26,7 @@ it('lists the consent cookie, the session cookie and the csrf cookie in czech', 
 
     expect($html)->toContain('cookie_consent')
         ->and($html)->toContain('Ukládá vaši volbu souhlasu s cookies.')
-        ->and($html)->toContain('400 dní / 180 dní')
+        ->and($html)->toContain('400 dní, při odmítnutí 6 měsíců')
         ->and($html)->toContain('example_session')
         ->and($html)->toContain('Udržuje relaci prohlížeče, například přihlášení.')
         ->and($html)->toContain('2 hodiny')
@@ -34,6 +34,18 @@ it('lists the consent cookie, the session cookie and the csrf cookie in czech', 
         ->and($html)->toContain('Chrání odeslané formuláře před cizím požadavkem.')
         ->and($html)->not->toContain('400 days')
         ->and($html)->not->toContain('2 hours');
+});
+
+it('shows twelve months and six months for the default consent lifetimes', function () {
+    config()->set('cookie-consent.sites.example.lifetime.accepted_days', 365);
+    config()->set('cookie-consent.sites.example.lifetime.rejected_days', 180);
+    app()->setLocale('cs');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('12 měsíců, při odmítnutí 6 měsíců');
+
+    app()->setLocale('en');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('12 months, 6 months if rejected');
 });
 
 it('uses english duration units and keeps one lifetime when both are equal', function () {
@@ -110,7 +122,11 @@ it('translates an english duration from a site service', function () {
 
     $html = Blade::render('@cookieConsentBanner');
 
-    expect($html)->toContain('locale (400 dní)')
+    expect($html)->toContain('locale')
+        ->and($html)->toContain('Used to remember the selected website language.')
+        ->and($html)->toContain('400 dní')
+        ->and($html)->not->toContain('locale (400')
+        ->and($html)->not->toContain('Language')
         ->and($html)->not->toContain('400 days');
 });
 

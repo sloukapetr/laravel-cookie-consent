@@ -48,6 +48,13 @@ abstract class BaseService implements Service
         return $this->key;
     }
 
+    public function description(): string
+    {
+        $description = $this->config['description'] ?? null;
+
+        return is_string($description) ? $description : '';
+    }
+
     public function vendor(): string
     {
         return '';

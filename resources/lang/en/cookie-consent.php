@@ -24,6 +24,6 @@ return [
         'months' => '{1} :count month|[2,*] :count months',
         'years' => '{1} :count year|[2,*] :count years',
         'session' => 'until the browser closes',
-        'consent' => ':accepted / :rejected',
+        'consent' => ':accepted, :rejected if rejected',
     ],
 ];
