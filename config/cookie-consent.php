@@ -190,6 +190,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Necessary cookies
+    |--------------------------------------------------------------------------
+    |
+    | auto lists the consent cookie, the Laravel session cookie and
+    | XSRF-TOKEN under Necessary. Site services are listed as well.
+    | Set auto to false to show only the services configured on the site.
+    |
+    */
+
+    'necessary_cookies' => [
+        'auto' => true,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | HTTP and assets
     |--------------------------------------------------------------------------
     |

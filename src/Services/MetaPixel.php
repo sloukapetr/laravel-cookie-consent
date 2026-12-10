@@ -2,6 +2,8 @@
 
 namespace SloukaPetr\CookieConsent\Services;
 
+use SloukaPetr\CookieConsent\CookieDuration;
+
 class MetaPixel extends BaseService
 {
     public function category(): ?string
@@ -27,8 +29,8 @@ class MetaPixel extends BaseService
     public function cookies(): array
     {
         return [
-            $this->cookie('_fbp', '90 days'),
-            $this->cookie('_fbc', '90 days'),
+            $this->cookie('_fbp', CookieDuration::days(90)),
+            $this->cookie('_fbc', CookieDuration::days(90)),
         ];
     }
 

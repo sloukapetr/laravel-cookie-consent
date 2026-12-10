@@ -36,12 +36,14 @@ it('publishes a config file that contains the package keys', function () {
         'events',
         'log',
         'banner',
+        'necessary_cookies',
         'settings_layout',
         'csp_nonce',
     ])
         ->and(config('cookie-consent.settings_layout'))->toBe('cookie-consent::layouts.settings')
         ->and($published['sites']['example'])->toHaveKey('policy_label')
         ->and(config('cookie-consent.log.retention_days'))->toBe(365)
+        ->and(config('cookie-consent.necessary_cookies.auto'))->toBeTrue()
         ->and(config('cookie-consent.sites.example.hosts'))->toBe(['example.test', '*.example.test']);
 });
 

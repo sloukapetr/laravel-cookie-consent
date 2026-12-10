@@ -2,6 +2,8 @@
 
 namespace SloukaPetr\CookieConsent\Services;
 
+use SloukaPetr\CookieConsent\CookieDuration;
+
 class GoogleAds extends BaseService
 {
     public function category(): ?string
@@ -30,13 +32,13 @@ class GoogleAds extends BaseService
             [
                 'name' => '_gcl_au',
                 'prefix' => false,
-                'duration' => '90 days',
+                'duration' => CookieDuration::days(90),
                 'description' => (string) __('cookie-consent::services.google_ads.cookies._gcl'),
             ],
             [
                 'name' => '_gcl_',
                 'prefix' => true,
-                'duration' => '90 days',
+                'duration' => CookieDuration::days(90),
                 'description' => (string) __('cookie-consent::services.google_ads.cookies._gcl'),
             ],
         ];

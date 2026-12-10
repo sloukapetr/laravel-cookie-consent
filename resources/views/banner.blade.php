@@ -48,9 +48,20 @@
                             <span>{{ $category->title }}</span>
                         </label>
                         <p>{{ $category->description }}</p>
-                        @if (($services[$category->key] ?? []) !== [])
+                        @php
+                            $categoryServices = $services[$category->key] ?? [];
+                            $builtinCookies = $category->key === 'necessary' ? $necessaryCookies : [];
+                        @endphp
+                        @if ($categoryServices !== [] || $builtinCookies !== [])
                             <ul>
-                                @foreach ($services[$category->key] as $service)
+                                @foreach ($builtinCookies as $cookie)
+                                    <li>
+                                        <span>{{ $cookie['name'] }}</span>
+                                        <span>{{ $cookie['description'] }}</span>
+                                        <span>{{ $cookie['duration'] }}</span>
+                                    </li>
+                                @endforeach
+                                @foreach ($categoryServices as $service)
                                     <li>
                                         <span>{{ $service->name() }}</span>
                                         @if ($service->vendor() !== '')
@@ -60,7 +71,10 @@
                                             <a href="{{ $service->policyUrl() }}">{{ __('cookie-consent::cookie-consent.vendor_policy') }}</a>
                                         @endif
                                         @foreach ($service->cookies() as $cookie)
-                                            <span>{{ $cookie['name'] }} ({{ $cookie['duration'] }})</span>
+                                            <span>{{ $cookie['name'] }} ({{ \SloukaPetr\CookieConsent\CookieDuration::translate($cookie['duration']) }})</span>
+                                            @if (($cookie['description'] ?? '') !== '')
+                                                <span>{{ $cookie['description'] }}</span>
+                                            @endif
                                         @endforeach
                                     </li>
                                 @endforeach

@@ -1,0 +1,152 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Blade;
+use SloukaPetr\CookieConsent\CookieDuration;
+use SloukaPetr\CookieConsent\Facades\CookieConsent;
+use SloukaPetr\CookieConsent\Rendering\ConsentRenderer;
+use SloukaPetr\CookieConsent\Services\BaseService;
+use SloukaPetr\CookieConsent\SiteResolver;
+
+beforeEach(function () {
+    app()->instance('request', Request::create('http://example.test/'));
+    app(SiteResolver::class)->forget();
+    config()->set('session.cookie', 'example_session');
+    config()->set('session.lifetime', 120);
+    config()->set('session.expire_on_close', false);
+    config()->set('cookie-consent.sites.example.services', []);
+    config()->set('cookie-consent.sites.example.lifetime.accepted_days', 400);
+    config()->set('cookie-consent.sites.example.lifetime.rejected_days', 180);
+});
+
+it('lists the consent cookie, the session cookie and the csrf cookie in czech', function () {
+    app()->setLocale('cs');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->toContain('cookie_consent')
+        ->and($html)->toContain('Ukládá vaši volbu souhlasu s cookies.')
+        ->and($html)->toContain('400 dní / 180 dní')
+        ->and($html)->toContain('example_session')
+        ->and($html)->toContain('Udržuje relaci prohlížeče, například přihlášení.')
+        ->and($html)->toContain('2 hodiny')
+        ->and($html)->toContain('XSRF-TOKEN')
+        ->and($html)->toContain('Chrání odeslané formuláře před cizím požadavkem.')
+        ->and($html)->not->toContain('400 days')
+        ->and($html)->not->toContain('2 hours');
+});
+
+it('uses english duration units and keeps one lifetime when both are equal', function () {
+    config()->set('cookie-consent.sites.example.lifetime.rejected_days', 400);
+    app()->setLocale('en');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->toContain('400 days')
+        ->and($html)->not->toContain('400 days / 400 days')
+        ->and($html)->toContain('2 hours')
+        ->and($html)->toContain('Stores your cookie choice.');
+});
+
+it('shows the session lifetime as until the browser closes', function () {
+    config()->set('session.expire_on_close', true);
+    app()->setLocale('cs');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->toContain('do zavření prohlížeče')
+        ->and($html)->not->toContain('2 hodiny');
+
+    app()->setLocale('en');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('until the browser closes');
+});
+
+it('hides the automatic cookies when auto is off', function () {
+    config()->set('cookie-consent.necessary_cookies.auto', false);
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->not->toContain('XSRF-TOKEN')
+        ->and($html)->not->toContain('example_session')
+        ->and($html)->not->toContain('Ukládá vaši volbu souhlasu s cookies.');
+});
+
+it('translates an english duration from a site service', function () {
+    CookieConsent::extend('mine', function (array $config) {
+        return new class($config) extends BaseService
+        {
+            public function __construct(array $config)
+            {
+                parent::__construct('mine', $config);
+            }
+
+            public function category(): ?string
+            {
+                return 'necessary';
+            }
+
+            public function name(): string
+            {
+                return 'Language';
+            }
+
+            public function cookies(): array
+            {
+                return [[
+                    'name' => 'locale',
+                    'prefix' => false,
+                    'duration' => '400 days',
+                    'description' => 'Used to remember the selected website language.',
+                ]];
+            }
+        };
+    });
+
+    config()->set('cookie-consent.sites.example.services', [
+        'mine' => ['id' => 'locale', 'category' => 'necessary'],
+    ]);
+    app()->setLocale('cs');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->toContain('locale (400 dní)')
+        ->and($html)->not->toContain('400 days');
+});
+
+it('translates hours, months and years', function () {
+    app()->setLocale('cs');
+
+    expect(CookieDuration::translate('2 hours'))->toBe('2 hodiny')
+        ->and(CookieDuration::translate('12 months'))->toBe('12 měsíců')
+        ->and(CookieDuration::translate('13 months'))->toBe('13 měsíců')
+        ->and(CookieDuration::translate('2 years'))->toBe('2 roky')
+        ->and(CookieDuration::translate('1 day'))->toBe('1 den')
+        ->and(CookieDuration::translate('400 dní'))->toBe('400 dní')
+        ->and(CookieDuration::fromMinutes(120))->toBe('2 hodiny')
+        ->and(CookieDuration::fromMinutes(1440))->toBe('1 den');
+});
+
+it('does not put the automatic cookies into the script config', function () {
+    $site = app(SiteResolver::class)->forHost('example.test');
+    $config = app(ConsentRenderer::class)->clientConfig($site, null);
+    $names = collect($config['services'])->flatMap(fn (array $service): array => $service['cookies'])->pluck('name');
+
+    expect($names)->not->toContain('XSRF-TOKEN')
+        ->and($names)->not->toContain('example_session')
+        ->and($names)->not->toContain('cookie_consent');
+});
+
+it('keeps save choice in the settings row when only necessary is shown', function () {
+    $html = Blade::render('@cookieConsentBanner');
+    $css = (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/cookie-consent.css');
+
+    expect($html)->toContain('id="cookie-consent-settings"')
+        ->and($html)->toContain('name="action" value="save"')
+        ->and($html)->toContain('value="reject_all"')
+        ->and($html)->toContain('value="accept_all"')
+        ->and($html)->not->toContain('cookie-consent-statistics')
+        ->and($css)->toContain('align-self: center')
+        ->and($css)->toContain('justify-self: start')
+        ->and($css)->not->toContain('justify-self: end');
+});

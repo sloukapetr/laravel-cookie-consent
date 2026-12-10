@@ -203,9 +203,10 @@
     font-weight: 600;
 }
 
+/* Uložit volbu je další buňka mřížky, ve stejném řádku jako karty. */
 .cookie-consent__details > .cookie-consent__choice {
-    grid-column: 1 / -1;
-    justify-self: end;
+    align-self: center;
+    justify-self: start;
 }
 
 .cookie-consent__error {
@@ -264,6 +265,7 @@
     }
 
     .cookie-consent__details > .cookie-consent__choice {
+        grid-column: 1 / -1;
         justify-self: stretch;
     }
 }

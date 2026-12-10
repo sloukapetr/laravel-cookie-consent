@@ -12,4 +12,18 @@ return [
     'accept' => 'Přijmout vše',
     'save' => 'Uložit volbu',
     'error' => 'Volbu se nepodařilo uložit. Zkuste to znovu.',
+    'necessary' => [
+        'consent' => 'Ukládá vaši volbu souhlasu s cookies.',
+        'session' => 'Udržuje relaci prohlížeče, například přihlášení.',
+        'xsrf' => 'Chrání odeslané formuláře před cizím požadavkem.',
+    ],
+    'duration' => [
+        'minutes' => '{1} :count minuta|[2,4] :count minuty|[5,*] :count minut',
+        'hours' => '{1} :count hodina|[2,4] :count hodiny|[5,*] :count hodin',
+        'days' => '{1} :count den|[2,4] :count dny|[5,*] :count dní',
+        'months' => '{1} :count měsíc|[2,4] :count měsíce|[5,*] :count měsíců',
+        'years' => '{1} :count rok|[2,4] :count roky|[5,*] :count let',
+        'session' => 'do zavření prohlížeče',
+        'consent' => ':accepted / :rejected',
+    ],
 ];

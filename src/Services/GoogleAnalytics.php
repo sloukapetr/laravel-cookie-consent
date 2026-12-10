@@ -2,6 +2,8 @@
 
 namespace SloukaPetr\CookieConsent\Services;
 
+use SloukaPetr\CookieConsent\CookieDuration;
+
 class GoogleAnalytics extends BaseService
 {
     public function category(): ?string
@@ -27,8 +29,8 @@ class GoogleAnalytics extends BaseService
     public function cookies(): array
     {
         return [
-            $this->cookie('_ga', false, '2 years', 'ga'),
-            $this->cookie('_ga_', true, '2 years', 'ga_prefix'),
+            $this->cookie('_ga', false, CookieDuration::years(2), 'ga'),
+            $this->cookie('_ga_', true, CookieDuration::years(2), 'ga_prefix'),
         ];
     }
 

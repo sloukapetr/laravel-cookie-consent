@@ -8,6 +8,8 @@ use SloukaPetr\CookieConsent\CategoryRegistry;
 use SloukaPetr\CookieConsent\Consent;
 use SloukaPetr\CookieConsent\ConsentSignals;
 use SloukaPetr\CookieConsent\CookieConsentManager;
+use SloukaPetr\CookieConsent\CookieDuration;
+use SloukaPetr\CookieConsent\NecessaryCookies;
 use SloukaPetr\CookieConsent\Services\Service;
 use SloukaPetr\CookieConsent\Services\ServiceCatalog;
 use SloukaPetr\CookieConsent\Site;
@@ -18,6 +20,7 @@ class ConsentRenderer
         private CookieConsentManager $consent,
         private ServiceCatalog $services,
         private CategoryRegistry $categories,
+        private NecessaryCookies $necessaryCookies,
     ) {}
 
     public function head(): string
@@ -71,6 +74,7 @@ class ConsentRenderer
             'site' => $site,
             'categories' => $this->consent->categories(),
             'services' => $this->groupedServices($site),
+            'necessaryCookies' => $this->necessaryCookies->forSite($site),
             'consent' => $current,
             'policy' => $site->policyUrl(),
             'policyLabel' => $site->policyLinkLabel() ?? __('cookie-consent::cookie-consent.policy'),
@@ -101,7 +105,7 @@ class ConsentRenderer
                 'key' => $service->key(),
                 'id' => $service->id(),
                 'category' => $service->category(),
-                'cookies' => $service->cookies(),
+                'cookies' => $this->presentCookies($service->cookies()),
                 'grant' => $service->grantJs($signals),
                 'revoke' => $service->revokeJs($signals),
                 'events' => $service->events(),
@@ -341,6 +345,19 @@ class ConsentRenderer
         }
 
         return $html;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $cookies
+     * @return list<array<string, mixed>>
+     */
+    private function presentCookies(array $cookies): array
+    {
+        return array_map(function (array $cookie): array {
+            $cookie['duration'] = CookieDuration::translate((string) ($cookie['duration'] ?? ''));
+
+            return $cookie;
+        }, $cookies);
     }
 
     /**

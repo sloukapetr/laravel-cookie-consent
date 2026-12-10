@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3 - 2026-12-10
+
+- The Necessary category lists the consent cookie, the Laravel session cookie and `XSRF-TOKEN`. Set `necessary_cookies.auto` to false to list only site services.
+- Cookie lifetimes are translated for Czech and English, including `400 days`, `2 hours`, `12 months` and until the browser closes.
+- Save choice sits in the same row as the category cards. With only Necessary it stays beside that card.
+
 ## 2.0.2 - 2026-12-10
 
 - A stored choice keeps the bar in the page with the `hidden` attribute. `CookieConsent.open()` shows it with the settings expanded.

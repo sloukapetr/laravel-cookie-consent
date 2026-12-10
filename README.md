@@ -144,6 +144,20 @@ The first matching host wins. Keep a catch-all (`*`) last. A host can be exact, 
 
 The choice is one encrypted cookie, `cookie_consent` unless the site sets another name. Laravel's `EncryptCookies` middleware leaves that cookie alone, because the package encrypts the payload itself. Inside it are an id, the version, the decision (`all`, `necessary` or `custom`), the categories and the expiry. A choice that enables an optional category lasts `lifetime.accepted_days` (365). A refusal lasts `lifetime.rejected_days` (180). Necessary cookies cannot be turned off. A damaged cookie, a wrong version or a past expiry means there is no choice and the bar is shown again.
 
+## Necessary cookies
+
+`necessary_cookies.auto` defaults to true. The Necessary category then lists three cookies in front of the site's own services:
+
+| Cookie | Name | Lifetime shown |
+|---|---|---|
+| Consent | `sites.*.cookie.name`, otherwise `cookie.name` | `lifetime.accepted_days` and `lifetime.rejected_days`. When they differ, both are shown as `365 days / 180 days`. The first number is a choice that allows an optional category. The second is a refusal. |
+| Session | `session.cookie` | `session.lifetime` (minutes), as whole days, then whole hours, then minutes. `120` is `2 hours`. `session.expire_on_close` shows `until the browser closes`. |
+| CSRF | `XSRF-TOKEN` | The same lifetime as the session cookie. |
+
+Set `necessary_cookies.auto` to false to list only the services configured on the site. These three cookies are never deleted when a category is revoked.
+
+A service may still describe a cookie with English units (`400 days`, `2 hours`, `12 months`, `2 years`). The bar translates that text for `cs` and `en`. Czech uses `400 dní`, `2 hodiny`, `12 měsíců` and `do zavření prohlížeče`. A duration that is already translated is left as it is.
+
 ## Categories and Consent Mode
 
 Default categories:
@@ -267,6 +281,8 @@ The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal
 
 Nothing optional is checked beforehand. Necessary is checked and disabled. Opening the settings again shows the stored choice. The first layer includes the site name from `name` and the policy link.
 
+Category cards and Save choice share one grid. The button is the next cell, in the same row as the cards, aligned to the start of that cell. On a screen narrower than 640px it spans the full width under the cards. When the site only has Necessary, the button stays beside that one card. Settings stay available, so the visitor can read which necessary cookies exist. Reject all and Accept all stay in the summary: accepting still records the longer lifetime and grants every category, including ones that have no service yet.
+
 Colors, type, radius and shadow are CSS variables on `.cookie-consent`:
 
 | Variable | Role |
@@ -299,7 +315,7 @@ Every script the package prints receives that nonce.
 
 ## Translations
 
-The package ships `cs` and `en` for the bar, the categories and the service descriptions. There is no company name in those strings. Publish `cookie-consent-lang` to change them. The banner title uses the site `name`.
+The package ships `cs` and `en` for the bar, the categories, the necessary-cookie descriptions and the service descriptions. Durations use the same files. There is no company name in those strings. Publish `cookie-consent-lang` to change them. The banner title uses the site `name`.
 
 ## License
 

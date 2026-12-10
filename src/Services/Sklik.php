@@ -2,6 +2,8 @@
 
 namespace SloukaPetr\CookieConsent\Services;
 
+use SloukaPetr\CookieConsent\CookieDuration;
+
 class Sklik extends BaseService
 {
     /**
@@ -98,7 +100,7 @@ class Sklik extends BaseService
         return [
             'name' => $name,
             'prefix' => false,
-            'duration' => '13 months',
+            'duration' => CookieDuration::months(13),
             'description' => (string) __('cookie-consent::services.sklik.cookies.'.$name),
         ];
     }
