@@ -13,6 +13,7 @@ use Livewire\LivewireManager;
 use SloukaPetr\CookieConsent\Console\PruneConsentLogs;
 use SloukaPetr\CookieConsent\Http\Controllers\SettingsController;
 use SloukaPetr\CookieConsent\Http\Controllers\StoreConsentController;
+use SloukaPetr\CookieConsent\Http\Controllers\StylesheetController;
 use SloukaPetr\CookieConsent\Livewire\CookieConsentBanner;
 use SloukaPetr\CookieConsent\Rendering\ConsentRenderer;
 use SloukaPetr\CookieConsent\Services\ServiceCatalog;
@@ -90,6 +91,9 @@ class CookieConsentServiceProvider extends ServiceProvider
 
                 Route::get('/cookie-consent', SettingsController::class)
                     ->name('cookie-consent.settings');
+
+                Route::get('/cookie-consent.css', StylesheetController::class)
+                    ->name('cookie-consent.css');
             });
     }
 

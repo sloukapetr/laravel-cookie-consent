@@ -116,6 +116,7 @@ class SiteResolver
             name: is_string($definition['name'] ?? null) ? $definition['name'] : '',
             adsDataRedaction: (bool) ($definition['ads_data_redaction'] ?? false),
             urlPassthrough: (bool) ($definition['url_passthrough'] ?? false),
+            policyLabel: $this->policyLabel($definition),
         );
     }
 
@@ -171,6 +172,21 @@ class SiteResolver
 
         if (is_string($policy) || is_array($policy)) {
             return $policy;
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $definition
+     * @return array<string, mixed>|string|null
+     */
+    private function policyLabel(array $definition): array|string|null
+    {
+        $label = $definition['policy_label'] ?? null;
+
+        if (is_string($label) || is_array($label)) {
+            return $label;
         }
 
         return null;

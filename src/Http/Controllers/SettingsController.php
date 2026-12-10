@@ -10,12 +10,23 @@ class SettingsController
 {
     public function __invoke(ConsentRenderer $renderer): Response|View
     {
-        $html = $renderer->banner(force: true);
+        $banner = $renderer->banner(force: true);
 
-        if ($html === '') {
+        if ($banner === '') {
             return response('', 404);
         }
 
-        return response($html);
+        $layout = config('cookie-consent.settings_layout');
+
+        if (! is_string($layout) || $layout === '') {
+            $layout = 'cookie-consent::layouts.settings';
+        }
+
+        return view('cookie-consent::settings', [
+            'layout' => $layout,
+            'banner' => $banner,
+            'title' => __('cookie-consent::cookie-consent.settings'),
+            'stylesheet' => route('cookie-consent.css'),
+        ]);
     }
 }

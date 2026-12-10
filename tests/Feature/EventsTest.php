@@ -109,7 +109,11 @@ it('posts the rendered banner to the form action url', function () {
         ->and($action)->toBe('http://example.test/cookie-consent')
         ->and($script)->toContain("form.getAttribute('action')")
         ->and($script)->not->toContain('form.action')
-        ->and($script)->toContain('data-cookie-consent-booted')
+        ->and($script)->toContain("bar.hasAttribute('data-cookie-consent-booted')")
+        ->and($script)->toContain("document.addEventListener('DOMContentLoaded', boot)")
+        ->and($script)->toContain("document.addEventListener('livewire:navigated', boot)")
+        ->and($script)->toContain('bar.hidden = false')
+        ->and($script)->toContain('panel.hidden = false')
         ->and($script)->toContain("window.addEventListener('cookie-consent:open-settings'")
         ->and($script)->toContain("document.addEventListener('cookie-consent:open-settings'");
 

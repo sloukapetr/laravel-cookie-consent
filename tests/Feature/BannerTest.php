@@ -24,7 +24,10 @@ beforeEach(function () {
 it('renders a bar with equal actions and nothing pre-checked', function () {
     $html = Blade::render('@cookieConsentBanner');
 
+    preg_match('/<div\b[^>]*class="cookie-consent"[^>]*>/', $html, $bar);
+
     expect($html)->toContain('role="region"')
+        ->and($bar[0] ?? '')->not->toContain('hidden')
         ->and($html)->not->toContain('aria-modal')
         ->and($html)->toContain('class="cookie-consent__choice" name="action" value="reject_all"')
         ->and($html)->toContain('class="cookie-consent__choice" name="action" value="accept_all"')
@@ -53,10 +56,85 @@ it('uses the policy url for the current locale', function () {
     expect(Blade::render('@cookieConsentBanner'))->toContain('https://example.test/cs/cookies');
 });
 
-it('hides the bar when the consent is still valid', function () {
+it('keeps a stored choice in the page as a hidden bar', function () {
     rememberConsent(bannerConsent('all'));
 
-    expect(Blade::render('@cookieConsentBanner'))->not->toContain('role="region"');
+    $html = Blade::render('@cookieConsentBanner');
+
+    preg_match('/<div\b[^>]*class="cookie-consent"[^>]*>/', $html, $bar);
+
+    expect($bar[0] ?? '')->toContain('hidden')
+        ->and($html)->toContain('role="region"');
+});
+
+it('uses the translation for the policy link until the site sets a label', function () {
+    app()->setLocale('en');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('>Cookie policy</a>');
+
+    config()->set('cookie-consent.sites.example.policy_label', 'Example policy');
+    app()->forgetScopedInstances();
+    CookieConsent::clearResolvedInstance();
+    app()->instance('request', Request::create('http://example.test/'));
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('>Example policy</a>')
+        ->not->toContain('Cookie policy');
+});
+
+it('uses the policy label for the current locale', function () {
+    config()->set('cookie-consent.sites.example.policy_label', [
+        'cs' => 'Zásady webu',
+        'en' => 'Site policy',
+    ]);
+    app()->forgetScopedInstances();
+    CookieConsent::clearResolvedInstance();
+    app()->instance('request', Request::create('http://example.test/'));
+    app()->setLocale('cs');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('>Zásady webu</a>');
+
+    app()->setLocale('en');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('>Site policy</a>');
+});
+
+it('renders the settings page with the package stylesheet and a title', function () {
+    $page = $this->get('http://example.test/cookie-consent')
+        ->assertOk()
+        ->assertSee('<title>Settings</title>', false);
+
+    preg_match('/<div\b[^>]*class="cookie-consent"[^>]*>/', $page->getContent(), $bar);
+
+    expect($bar[0] ?? '')->not->toContain('hidden')
+        ->and($page->getContent())->toContain('rel="stylesheet"')
+        ->and($page->getContent())->toContain('/cookie-consent.css');
+
+    $this->get('http://example.test/cookie-consent.css')
+        ->assertOk()
+        ->assertHeader('content-type', 'text/css; charset=UTF-8')
+        ->assertSee('.cookie-consent__summary', false);
+});
+
+it('shows a stored bar on the settings page so it can be changed without javascript', function () {
+    $page = $this->withUnencryptedCookie('cookie_consent', bannerConsent('all'))
+        ->get('http://example.test/cookie-consent')
+        ->assertOk();
+
+    preg_match('/<div\b[^>]*class="cookie-consent"[^>]*>/', $page->getContent(), $bar);
+
+    expect($bar[0] ?? '')->not->toContain('hidden')
+        ->and($page->getContent())->toContain('role="region"');
+});
+
+it('renders the settings fallback inside the configured layout', function () {
+    view()->addLocation(dirname(__DIR__).'/fixtures/views');
+    config()->set('cookie-consent.settings_layout', 'settings-layout');
+
+    $this->get('http://example.test/cookie-consent')
+        ->assertOk()
+        ->assertSee('class="custom-settings"', false)
+        ->assertSee('role="region"', false)
+        ->assertDontSee('<title>Settings</title>', false);
 });
 
 it('renders nothing when no site matches the host', function () {

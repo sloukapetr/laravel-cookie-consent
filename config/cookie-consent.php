@@ -31,7 +31,7 @@ return [
     | When nothing matches, the package renders no banner and no tags.
     |
     | IDs belong in the environment of the application. An empty id disables
-    | that service on the site.
+    | that service on the site. policy_label overrides the policy link text.
     |
     */
 
@@ -42,6 +42,7 @@ return [
             'name' => 'Example',
             'consent_version' => 1,
             'policy' => null,
+            'policy_label' => null,
             'legacy_cookies' => [],
             'ads_data_redaction' => false,
             'url_passthrough' => false,
@@ -195,7 +196,16 @@ return [
     | javascript: "inline" prints the script in the page, "file" links the
     | published file at public/vendor/cookie-consent/cookie-consent.js.
     |
+    | settings_layout wraps GET /cookie-consent. The default is a plain page
+    | with a title and the package stylesheet. Another layout should
+    | @yield('content'), which is where the bar is printed.
+    |
+    | policy_label on a site replaces the policy link text. Use a string or
+    | a locale map. Null keeps the translation.
+    |
     */
+
+    'settings_layout' => 'cookie-consent::layouts.settings',
 
     'route' => [
         'middleware' => ['web'],

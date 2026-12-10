@@ -66,13 +66,14 @@ class ConsentRenderer
         $current = $this->consent->current();
 
         return [
-            'show' => $force || ! $current instanceof Consent,
+            'hidden' => ! $force && $current instanceof Consent,
             'livewire' => $livewire,
             'site' => $site,
             'categories' => $this->consent->categories(),
             'services' => $this->groupedServices($site),
             'consent' => $current,
             'policy' => $site->policyUrl(),
+            'policyLabel' => $site->policyLinkLabel() ?? __('cookie-consent::cookie-consent.policy'),
             'action' => route('cookie-consent.store'),
             'nonce' => $this->nonce(),
             'config' => $this->clientConfig($site, $current),

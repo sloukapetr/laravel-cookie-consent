@@ -16,6 +16,7 @@ readonly class Site
      * @param  array<string, array<string, mixed>>  $services
      * @param  list<string>  $categories
      * @param  list<string>  $legacyCookies
+     * @param  array<string, string>|string|null  $policyLabel
      */
     public function __construct(
         public string $key,
@@ -31,6 +32,7 @@ readonly class Site
         public string $name = '',
         public bool $adsDataRedaction = false,
         public bool $urlPassthrough = false,
+        public array|string|null $policyLabel = null,
     ) {}
 
     public function isCatchAll(): bool
@@ -65,22 +67,33 @@ readonly class Site
         return Route::has($policy) ? route($policy) : $policy;
     }
 
+    /**
+     * Link text for the policy, or null when the translation should be used.
+     */
+    public function policyLinkLabel(): ?string
+    {
+        return $this->localized($this->policyLabel);
+    }
+
     private function policyForLocale(): ?string
     {
-        $policy = $this->policy;
+        return $this->localized($this->policy);
+    }
 
-        if (is_array($policy)) {
-            $chosen = $policy[app()->getLocale()]
-                ?? $policy[app()->getFallbackLocale()]
-                ?? collect($policy)->first(fn (mixed $value): bool => is_string($value) && $value !== '');
+    private function localized(array|string|null $value): ?string
+    {
+        if (is_array($value)) {
+            $chosen = $value[app()->getLocale()]
+                ?? $value[app()->getFallbackLocale()]
+                ?? collect($value)->first(fn (mixed $item): bool => is_string($item) && $item !== '');
 
-            $policy = is_string($chosen) ? $chosen : null;
+            $value = is_string($chosen) ? $chosen : null;
         }
 
-        if (! is_string($policy) || $policy === '') {
+        if (! is_string($value) || $value === '') {
             return null;
         }
 
-        return $policy;
+        return $value;
     }
 }

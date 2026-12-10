@@ -63,7 +63,7 @@ Put `@cookieConsentHead` in `<head>`, before any measurement tag you write yours
 </body>
 ```
 
-`@cookieConsentHead` prints the Consent Mode default and, when the choice allows it, the service tags. `@cookieConsentBanner` prints the bar while a choice is still needed, then the JSON config and the script. When the host matches no site, both directives print nothing.
+`@cookieConsentHead` prints the Consent Mode default and, when the choice allows it, the service tags. `@cookieConsentBanner` prints the bar, then the JSON config and the script. After a choice is stored the bar stays in the page with the `hidden` attribute, so a later click can open it in place. When the host matches no site, both directives print nothing.
 
 To open the bar again later:
 
@@ -71,7 +71,7 @@ To open the bar again later:
 <x-cookie-consent::settings-link>Cookie settings</x-cookie-consent::settings-link>
 ```
 
-With JavaScript the link opens the bar. Without JavaScript it goes to `GET /cookie-consent`, which shows the same form. `POST /cookie-consent` stores the choice (`accept_all`, `reject_all` or `save`) and is limited to 30 requests a minute per IP. A normal form post redirects back. A request that asks for JSON gets the new decision, the signals, the scripts to insert and the cookies to delete.
+With JavaScript the link opens the bar where it already sits, including the expanded settings. Without JavaScript it goes to `GET /cookie-consent`, which shows the same form. That page uses `settings_layout` (by default a plain document with a title and the package stylesheet at `GET /cookie-consent.css`). Point the key at your own layout when the fallback should use the site chrome. The layout receives the bar through `@yield('content')`. `POST /cookie-consent` stores the choice (`accept_all`, `reject_all` or `save`) and is limited to 30 requests a minute per IP. A normal form post redirects back. A request that asks for JSON gets the new decision, the signals, the scripts to insert and the cookies to delete.
 
 When Livewire is installed you can render `<livewire:cookie-consent />` instead of `@cookieConsentBanner`. Use one of them, not both. The component stores the choice through the same action and dispatches `cookie-consent-stored`.
 
@@ -86,6 +86,7 @@ The first matching host wins. Keep a catch-all (`*`) last. A host can be exact, 
         'name' => 'Example',
         'consent_version' => 1,
         'policy' => 'https://example.test/cookies',
+        'policy_label' => null,
         'legacy_cookies' => [],
         'ads_data_redaction' => false,
         'url_passthrough' => false,
@@ -137,7 +138,7 @@ The first matching host wins. Keep a catch-all (`*`) last. A host can be exact, 
 ],
 ```
 
-`policy` may be a route name, an absolute URL, or a map of locales. The current locale is used first, then the fallback locale, then the first non-empty value. `name` is the site name in the banner title.
+`policy` may be a route name, an absolute URL, or a map of locales. The current locale is used first, then the fallback locale, then the first non-empty value. `policy_label` is the link text, as a string or the same kind of locale map. An empty value uses the translation. `name` is the site name in the banner title.
 
 `consent_version` is an integer. Raising it shows the bar again, because the stored choice no longer matches. `legacy_cookies` lists cookie names that are deleted whenever a new choice is stored.
 
@@ -242,7 +243,7 @@ The package ships one script, with no jQuery, no Axios and no build. `assets.jav
 | `CookieConsent.open()` | Opens the bar on the settings |
 | `CookieConsent.track(name, data, category)` | Sends an event when that category is allowed |
 
-After a choice is stored, the script updates Consent Mode, pushes `cookie_consent_update` to `dataLayer` (the name is `events.data_layer`), deletes the revoked cookies, removes scripts of revoked services, inserts the newly allowed ones and closes the bar. It dispatches `cookie-consent:updated` on `window`. It listens for `cookie-consent:open-settings`. A failed request leaves the bar open and shows a generic error.
+After a choice is stored, the script updates Consent Mode, pushes `cookie_consent_update` to `dataLayer` (the name is `events.data_layer`), deletes the revoked cookies, removes scripts of revoked services, inserts the newly allowed ones and closes the bar. It dispatches `cookie-consent:updated` on `window`. It listens for `cookie-consent:open-settings` on `window` and on `document`, and opens the settings once. The choice is posted to the form's `action` attribute, so a submit button named `action` does not replace the URL. Listeners on the bar are attached once (`data-cookie-consent-booted`). `boot` runs on `DOMContentLoaded` and again on `livewire:navigated`. A failed request leaves the bar open and shows a generic error.
 
 Scripts printed by `@cookieConsentHead` carry `data-navigate-once`, so a Livewire `wire:navigate` does not run them a second time.
 
@@ -262,7 +263,7 @@ The command deletes rows older than `retention_days`. The daily schedule is regi
 
 ## Banner
 
-The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal: no overlay, no scroll lock, no close button that would count as a choice. Reject all and Accept all use the same class and the same size. Settings sits between them and expands inside the bar. On a narrow screen the bar stays within a third of the viewport height and the details scroll inside it.
+The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal: no overlay, no scroll lock, no close button that would count as a choice. Reject all and Accept all use the same class and the same size. Settings sits between them and expands inside the bar. The summary places the text on the left and the buttons on the right. Below 900px the buttons move under the text. Below 640px Reject all and Accept all sit on one row and Settings spans the row under them. The form scrolls inside the bar when it is taller than the viewport, and on a narrow screen it stays within 70vh.
 
 Nothing optional is checked beforehand. Necessary is checked and disabled. Opening the settings again shows the stored choice. The first layer includes the site name from `name` and the policy link.
 
@@ -273,8 +274,11 @@ Colors, type, radius and shadow are CSS variables on `.cookie-consent`:
 | `--cookie-consent-bg` | background |
 | `--cookie-consent-text` | text |
 | `--cookie-consent-muted` | secondary text |
-| `--cookie-consent-border` | top border |
+| `--cookie-consent-border` | top border and category cards |
+| `--cookie-consent-surface` | category cards |
 | `--cookie-consent-button` | both choice buttons |
+| `--cookie-consent-link` | policy and vendor links |
+| `--cookie-consent-max-width` | width of the bar contents |
 | `--cookie-consent-button-text` | label on those buttons |
 | `--cookie-consent-focus` | keyboard focus |
 | `--cookie-consent-radius` | button radius |

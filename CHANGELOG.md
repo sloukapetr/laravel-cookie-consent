@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 - 2026-12-10
+
+- A stored choice keeps the bar in the page with the `hidden` attribute. `CookieConsent.open()` shows it with the settings expanded.
+- `GET /cookie-consent` renders the bar inside `settings_layout`. The default layout is a plain page with a title and the package stylesheet.
+- `policy_label` on a site sets the policy link text. An empty value uses the translation.
+
 ## 2.0.1 - 2026-12-10
 
 - The banner posts with `form.getAttribute('action')`. A submit button named `action` no longer sends the choice to `/[object RadioNodeList]`.

@@ -1,8 +1,8 @@
-@if ($show)
     <div
         class="cookie-consent"
         role="region"
         aria-label="{{ __('cookie-consent::cookie-consent.region') }}"
+        @if ($hidden) hidden @endif
         @if (is_string(config('cookie-consent.banner.theme')) && config('cookie-consent.banner.theme') !== '') data-cookie-consent-theme="{{ config('cookie-consent.banner.theme') }}" @endif
     >
         <form class="cookie-consent__form" method="post" action="{{ $action }}" @if ($livewire) wire:submit.prevent="save" @endif>
@@ -12,7 +12,7 @@
                 <p class="cookie-consent__text">
                     {{ __('cookie-consent::cookie-consent.text') }}
                     @if ($policy)
-                        <a href="{{ $policy }}">{{ __('cookie-consent::cookie-consent.policy') }}</a>
+                        <a href="{{ $policy }}">{{ $policyLabel }}</a>
                     @endif
                 </p>
                 <div class="cookie-consent__actions">
@@ -78,7 +78,6 @@
         </form>
         <noscript><style>.cookie-consent__details{display:block}</style></noscript>
     </div>
-@endif
 {!! $bodies !!}
 <script type="application/json" id="cookie-consent-config" @if ($nonce) nonce="{{ $nonce }}" @endif data-navigate-once>{!! json_encode($config, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>
 {!! $events !!}
