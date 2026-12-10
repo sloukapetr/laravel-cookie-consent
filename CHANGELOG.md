@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 - 2026-12-10
+
+- The banner posts with `form.getAttribute('action')`. A submit button named `action` no longer sends the choice to `/[object RadioNodeList]`.
+- Settings and submit listeners are attached once per banner (`data-cookie-consent-booted`), so the first Livewire `livewire:navigated` does not open and close the panel.
+- `cookie-consent:open-settings` is handled on `window` and `document`, and opens the settings once.
+
 ## 2.0.0 - 2026-12-09
 
 - New namespace `SloukaPetr\CookieConsent` and config `cookie-consent.php`.

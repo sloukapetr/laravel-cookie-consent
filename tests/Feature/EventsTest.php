@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Crypt;
@@ -89,6 +91,33 @@ it('puts the current consent in the json config used by track', function () {
         ->and($script)->toContain('track: track')
         ->and($script)->toContain('cookie-consent:updated')
         ->and($script)->toContain('CookieConsent');
+});
+
+it('posts the rendered banner to the form action url', function () {
+    $this->app['url']->forceRootUrl('http://example.test');
+
+    $html = Blade::render('@cookieConsentBanner');
+    $script = file_get_contents(dirname(__DIR__, 2).'/resources/js/cookie-consent.js');
+
+    expect($html)->toMatch('/<form\b[^>]*\saction="([^"]+)"/');
+
+    preg_match('/<form\b[^>]*\saction="([^"]+)"/', $html, $matches);
+
+    $action = html_entity_decode($matches[1], ENT_QUOTES);
+
+    expect($action)->toBe(route('cookie-consent.store'))
+        ->and($action)->toBe('http://example.test/cookie-consent')
+        ->and($script)->toContain("form.getAttribute('action')")
+        ->and($script)->not->toContain('form.action')
+        ->and($script)->toContain('data-cookie-consent-booted')
+        ->and($script)->toContain("window.addEventListener('cookie-consent:open-settings'")
+        ->and($script)->toContain("document.addEventListener('cookie-consent:open-settings'");
+
+    $this->withoutMiddleware([ValidateCsrfToken::class, VerifyCsrfToken::class]);
+
+    $this->postJson($action, ['action' => 'accept_all'])
+        ->assertOk()
+        ->assertJsonPath('decision', 'all');
 });
 
 function rememberEventConsent(string $decision, array $selected = []): void

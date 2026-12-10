@@ -217,7 +217,7 @@
             error.hidden = true;
         }
 
-        fetch(form.action, {
+        fetch(form.getAttribute('action'), {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
@@ -303,9 +303,11 @@
 
         var bar = banner();
 
-        if (!bar) {
+        if (!bar || bar.hasAttribute('data-cookie-consent-booted')) {
             return;
         }
+
+        bar.setAttribute('data-cookie-consent-booted', '');
 
         var form = bar.querySelector('form');
         var button = bar.querySelector('.cookie-consent__settings');
@@ -323,7 +325,8 @@
             });
         }
 
-        if (form && !form.hasAttribute('wire:submit.prevent')) {
+        if (form && !form.hasAttribute('wire:submit.prevent') && !form.hasAttribute('data-cookie-consent-booted')) {
+            form.setAttribute('data-cookie-consent-booted', '');
             form.addEventListener('submit', function (event) {
                 var submitter = event.submitter;
                 var action = submitter ? submitter.value : 'save';
@@ -360,9 +363,17 @@
         track: track
     };
 
-    document.addEventListener('cookie-consent:open-settings', function () {
+    function openFromEvent(event) {
+        if (event.__cookieConsentOpened) {
+            return;
+        }
+
+        event.__cookieConsentOpened = true;
         window.CookieConsent.open();
-    });
+    }
+
+    window.addEventListener('cookie-consent:open-settings', openFromEvent);
+    document.addEventListener('cookie-consent:open-settings', openFromEvent);
 
     document.addEventListener('click', function (event) {
         var link = event.target && event.target.closest ? event.target.closest('[data-cookie-consent-open]') : null;
