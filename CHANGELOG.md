@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5 - 2026-12-11
+
+- The Sklik vendor policy link points at Seznam's privacy policy. The previous help URL returned 404.
+
 ## 2.0.4 - 2026-12-10
 
 - The consent cookie lifetime reads `12 months, 6 months if rejected` when acceptance lasts 365 days and refusal lasts 180 days.

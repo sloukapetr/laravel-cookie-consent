@@ -35,7 +35,7 @@ class Sklik extends BaseService
 
     public function policyUrl(): ?string
     {
-        return 'https://o-seznam.cz/napoveda/ochrana-udaju/';
+        return 'https://o-seznam.cz/pravni-informace/ochrana-udaju/';
     }
 
     public function cookies(): array

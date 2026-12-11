@@ -44,7 +44,11 @@ it('loads sklik after marketing consent and can load it earlier with consent den
     rememberMarketingConsent('custom', ['marketing' => true]);
     $granted = Blade::render('@cookieConsentHead');
 
+    $banner = Blade::render('@cookieConsentBanner');
+
     expect($granted)->toContain('https://l.seznam.cz/sul.js?id=SEM-TEST')
+        ->and($banner)->toContain('https://o-seznam.cz/pravni-informace/ochrana-udaju/')
+        ->and($banner)->not->toContain('https://o-seznam.cz/napoveda/ochrana-udaju/')
         ->and($granted)->toContain('SEM("updateConsent"')
         ->and($granted)->toContain('"ad_storage":"granted"')
         ->and($granted)->toContain('SEM("track","PageView")')
