@@ -23,10 +23,46 @@
         return document.getElementById('cookie-consent-settings');
     }
 
-    function setOpen(open) {
+    function toggleSettings(open, moveFocus) {
         var bar = banner();
         var panel = settings();
         var button = bar ? bar.querySelector('.cookie-consent__settings') : null;
+
+        if (!bar || !panel) {
+            return;
+        }
+
+        panel.hidden = !open;
+
+        if (open) {
+            bar.setAttribute('data-cookie-consent-open', '');
+        } else {
+            bar.removeAttribute('data-cookie-consent-open');
+        }
+
+        if (button) {
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        if (moveFocus === false) {
+            return;
+        }
+
+        var target = null;
+
+        if (open) {
+            target = panel.querySelector('input[type="checkbox"]:not(:disabled)') || panel.querySelector('.cookie-consent__footer button:last-of-type');
+        } else {
+            target = button;
+        }
+
+        if (target && typeof target.focus === 'function') {
+            target.focus();
+        }
+    }
+
+    function setOpen() {
+        var bar = banner();
 
         if (!bar) {
             var config = readConfig();
@@ -39,22 +75,14 @@
         }
 
         bar.hidden = false;
-
-        if (panel) {
-            if (open) {
-                panel.hidden = false;
-            }
-
-            if (button) {
-                button.setAttribute('aria-expanded', open ? 'true' : 'false');
-            }
-        }
+        toggleSettings(true);
     }
 
     function closeBanner() {
         var bar = banner();
 
         if (bar) {
+            toggleSettings(false, false);
             bar.hidden = true;
         }
     }
@@ -314,14 +342,7 @@
 
         if (button) {
             button.addEventListener('click', function () {
-                var panel = settings();
-                var open = button.getAttribute('aria-expanded') !== 'true';
-
-                if (panel) {
-                    panel.hidden = !open;
-                }
-
-                button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                toggleSettings(true);
             });
         }
 
@@ -343,7 +364,7 @@
 
     window.CookieConsent = {
         open: function () {
-            setOpen(true);
+            setOpen();
         },
         get: function () {
             if (state) {
@@ -376,7 +397,7 @@
     document.addEventListener('cookie-consent:open-settings', openFromEvent);
 
     document.addEventListener('click', function (event) {
-        var link = event.target && event.target.closest ? event.target.closest('[data-cookie-consent-open]') : null;
+        var link = event.target && event.target.closest ? event.target.closest('[data-cookie-consent-open]:not(.cookie-consent)') : null;
 
         if (!link) {
             return;
@@ -396,17 +417,12 @@
         }
 
         var panel = settings();
-        var button = banner() ? banner().querySelector('.cookie-consent__settings') : null;
 
         if (!panel || panel.hidden) {
             return;
         }
 
-        panel.hidden = true;
-
-        if (button) {
-            button.setAttribute('aria-expanded', 'false');
-        }
+        toggleSettings(false);
     });
 
     document.addEventListener('livewire:init', function () {

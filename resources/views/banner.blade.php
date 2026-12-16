@@ -3,6 +3,7 @@
         role="region"
         aria-label="{{ __('cookie-consent::cookie-consent.region') }}"
         @if ($hidden) hidden @endif
+        @if ($livewire) wire:ignore.self @endif
         @if (is_string(config('cookie-consent.banner.theme')) && config('cookie-consent.banner.theme') !== '') data-cookie-consent-theme="{{ config('cookie-consent.banner.theme') }}" @endif
     >
         <form class="cookie-consent__form" method="post" action="{{ $action }}" @if ($livewire) wire:submit.prevent="save" @endif>
@@ -29,7 +30,8 @@
                     @endif
                 </div>
             </div>
-            <div id="cookie-consent-settings" class="cookie-consent__details" hidden>
+            <div id="cookie-consent-settings" class="cookie-consent__details" hidden @if ($livewire) wire:ignore.self @endif>
+                <div class="cookie-consent__categories">
                 @foreach ($categories as $category)
                     @php
                         $on = $consent?->isGranted($category->key) ?? $category->required;
@@ -104,15 +106,22 @@
                         @endif
                     </fieldset>
                 @endforeach
-                @if ($livewire)
-                    <button type="submit" class="cookie-consent__choice">{{ __('cookie-consent::cookie-consent.save') }}</button>
-                @else
-                    <button type="submit" class="cookie-consent__choice" name="action" value="save">{{ __('cookie-consent::cookie-consent.save') }}</button>
-                @endif
+                </div>
+                <div class="cookie-consent__footer">
+                    @if ($livewire)
+                        <button type="button" class="cookie-consent__choice" wire:click="rejectAll">{{ __('cookie-consent::cookie-consent.reject') }}</button>
+                        <button type="button" class="cookie-consent__choice" wire:click="acceptAll">{{ __('cookie-consent::cookie-consent.accept') }}</button>
+                        <button type="submit" class="cookie-consent__choice">{{ __('cookie-consent::cookie-consent.save') }}</button>
+                    @else
+                        <button type="submit" class="cookie-consent__choice" name="action" value="reject_all">{{ __('cookie-consent::cookie-consent.reject') }}</button>
+                        <button type="submit" class="cookie-consent__choice" name="action" value="accept_all">{{ __('cookie-consent::cookie-consent.accept') }}</button>
+                        <button type="submit" class="cookie-consent__choice" name="action" value="save">{{ __('cookie-consent::cookie-consent.save') }}</button>
+                    @endif
+                </div>
             </div>
             <p class="cookie-consent__error" hidden>{{ __('cookie-consent::cookie-consent.error') }}</p>
         </form>
-        <noscript><style>.cookie-consent__details{display:block}</style></noscript>
+        <noscript><style>.cookie-consent__details,.cookie-consent__details[hidden]{display:flex}.cookie-consent__actions{display:none}</style></noscript>
     </div>
 {!! $bodies !!}
 <script type="application/json" id="cookie-consent-config" @if ($nonce) nonce="{{ $nonce }}" @endif data-navigate-once>{!! json_encode($config, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) !!}</script>

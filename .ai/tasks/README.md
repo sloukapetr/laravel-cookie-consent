@@ -23,6 +23,7 @@ Pravidla pro všechny úkoly:
 | 011 | [Brána událostí a konverzí](011-brana-udalosti.md) | hotovo |
 | 012 | [Záznam souhlasů a prune](012-zaznam-souhlasu-a-prune.md) | hotovo |
 | 013 | [README, CHANGELOG a přechod z verze 1](013-readme-a-upgrade.md) | hotovo |
+| 014 | [Otevřené nastavení: skrytá horní tlačítka a patička s volbami](014-nastaveni-chovani-a-paticka.md) | hotovo (necommitnuto) |
 
 ## Rozhodnuto
 - Retence záznamu: výchozí `retention_days` 365. Aplikace si nastaví vlastní.

@@ -153,7 +153,7 @@ it('does not put the automatic cookies into the script config', function () {
         ->and($names)->not->toContain('cookie_consent');
 });
 
-it('keeps save choice in the settings row when only necessary is shown', function () {
+it('keeps save choice in the footer below the cards when only necessary is shown', function () {
     $html = Blade::render('@cookieConsentBanner');
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/cookie-consent.css');
 
@@ -162,7 +162,7 @@ it('keeps save choice in the settings row when only necessary is shown', functio
         ->and($html)->toContain('value="reject_all"')
         ->and($html)->toContain('value="accept_all"')
         ->and($html)->not->toContain('cookie-consent-statistics')
-        ->and($css)->toContain('align-self: center')
-        ->and($css)->toContain('justify-self: start')
-        ->and($css)->not->toContain('justify-self: end');
+        ->and($html)->toContain('class="cookie-consent__footer"')
+        ->and($css)->toContain('.cookie-consent__footer')
+        ->and($css)->toContain('justify-content: flex-end');
 });

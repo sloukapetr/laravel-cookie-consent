@@ -113,7 +113,7 @@ it('posts the rendered banner to the form action url', function () {
         ->and($script)->toContain("document.addEventListener('DOMContentLoaded', boot)")
         ->and($script)->toContain("document.addEventListener('livewire:navigated', boot)")
         ->and($script)->toContain('bar.hidden = false')
-        ->and($script)->toContain('panel.hidden = false')
+        ->and($script)->toContain('toggleSettings(true)')
         ->and($script)->toContain("window.addEventListener('cookie-consent:open-settings'")
         ->and($script)->toContain("document.addEventListener('cookie-consent:open-settings'");
 
