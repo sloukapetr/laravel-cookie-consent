@@ -136,8 +136,8 @@
 
 /* Nastavení: kategorie jako karty */
 .cookie-consent__details {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
     margin-top: 1rem;
     padding-top: 1rem;

@@ -53,6 +53,8 @@ it('hides the top actions without javascript', function () {
 it('ships styles for the settings mode', function () {
     $css = file_get_contents(dirname(__DIR__, 2).'/resources/css/cookie-consent.css');
 
-    expect($css)->not->toContain('.cookie-consent__details > .cookie-consent__choice')
+    expect($css)->toMatch('/\.cookie-consent__details \{\s*display: flex;\s*flex-direction: column;/')
+        ->and($css)->toMatch('/\.cookie-consent__categories \{\s*display: grid;/')
+        ->and($css)->not->toContain('.cookie-consent__details > .cookie-consent__choice')
         ->and($css)->toContain('[data-cookie-consent-open] .cookie-consent__actions');
 });
