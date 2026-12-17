@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.8 - 2026-12-17
+
+- A consent cookie is read even when the browser sends an older copy of the same name first. PHP keeps only one value; the package now tries every value in the `Cookie` header and keeps the newest one that decrypts.
+- Storing a choice also expires that cookie on the parent domain and on the host used as a `Domain` attribute, so a leftover copy does not hide the new choice. The cookie jar keeps one cookie per name and path, so those deletions are attached to the response directly.
+
 ## 2.0.5 - 2026-12-11
 
 - The Sklik vendor policy link points at Seznam's privacy policy. The previous help URL returned 404.

@@ -3,6 +3,7 @@
 namespace SloukaPetr\CookieConsent;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Support\Facades\Blade;
@@ -14,6 +15,7 @@ use SloukaPetr\CookieConsent\Console\PruneConsentLogs;
 use SloukaPetr\CookieConsent\Http\Controllers\SettingsController;
 use SloukaPetr\CookieConsent\Http\Controllers\StoreConsentController;
 use SloukaPetr\CookieConsent\Http\Controllers\StylesheetController;
+use SloukaPetr\CookieConsent\Http\Middleware\AttachConsentCookies;
 use SloukaPetr\CookieConsent\Livewire\CookieConsentBanner;
 use SloukaPetr\CookieConsent\Rendering\ConsentRenderer;
 use SloukaPetr\CookieConsent\Services\ServiceCatalog;
@@ -45,6 +47,12 @@ class CookieConsentServiceProvider extends ServiceProvider
         }
 
         $this->app->booted(function (): void {
+            $kernel = $this->app->make(Kernel::class);
+
+            if (method_exists($kernel, 'appendMiddlewareToGroup')) {
+                $kernel->appendMiddlewareToGroup('web', AttachConsentCookies::class);
+            }
+
             if (! class_exists(LivewireManager::class) || ! $this->app->bound(LivewireManager::class)) {
                 return;
             }

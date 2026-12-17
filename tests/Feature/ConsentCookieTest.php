@@ -69,6 +69,25 @@ it('cannot turn necessary cookies off', function () {
     expect($consent?->isGranted('necessary'))->toBeTrue();
 });
 
+it('reads a valid consent when an older copy of the same cookie does not decrypt', function () {
+    useConsentHost();
+    $stored = CookieConsent::store('necessary', []);
+    $queued = collect(Cookie::getQueuedCookies())->first(
+        fn (SymfonyCookie $cookie): bool => $cookie->getName() === 'cookie_consent',
+    );
+    $valid = rawurlencode((string) $queued?->getValue());
+
+    app()->forgetScopedInstances();
+    CookieConsent::clearResolvedInstance();
+    app()->instance('request', Request::create('http://example.test/', server: [
+        'HTTP_COOKIE' => 'cookie_consent=not-a-cookie; cookie_consent='.$valid,
+    ]));
+    app(SiteResolver::class)->forget();
+
+    expect(CookieConsent::current()?->decision)->toBe('necessary')
+        ->and(CookieConsent::current()?->id)->toBe($stored?->id);
+});
+
 it('treats a damaged cookie as no consent', function () {
     useConsentHost();
     app()->instance('request', Request::create('http://example.test/', cookies: [
@@ -90,7 +109,7 @@ it('deletes the legacy cookies named by the site when a choice is stored', funct
 
     CookieConsent::store('necessary', []);
 
-    $legacy = collect(Cookie::getQueuedCookies())->first(
+    $legacy = collect(CookieConsent::extraCookies())->first(
         fn (SymfonyCookie $cookie): bool => $cookie->getName() === 'old_analytics',
     );
 

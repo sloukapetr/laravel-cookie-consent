@@ -11,12 +11,20 @@ use SloukaPetr\CookieConsent\Rendering\ConsentRenderer;
 use SloukaPetr\CookieConsent\Services\Service;
 use SloukaPetr\CookieConsent\Services\ServiceCatalog;
 use Symfony\Component\HttpFoundation\Cookie as CookieComponent;
+use Symfony\Component\HttpFoundation\Response;
 
 class CookieConsentManager
 {
     private ?Consent $consent = null;
 
     private bool $loaded = false;
+
+    /**
+     * Cookies the jar cannot queue together: same name, different domain.
+     *
+     * @var list<CookieComponent>
+     */
+    private array $extraCookies = [];
 
     public function __construct(
         private SiteResolver $sites,
@@ -53,24 +61,21 @@ class CookieConsentManager
             return $this->consent = null;
         }
 
-        $raw = request()->cookie($site->cookie['name']);
+        $best = null;
 
-        if (! is_string($raw) || $raw === '') {
-            return $this->consent = null;
+        foreach ($this->cookieValues($site->cookie['name']) as $raw) {
+            $consent = $this->consentFromRaw($raw, $site);
+
+            if (! $consent instanceof Consent) {
+                continue;
+            }
+
+            if ($best === null || $consent->givenAt >= $best->givenAt) {
+                $best = $consent;
+            }
         }
 
-        try {
-            $json = Crypt::decryptString($raw);
-            $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
-        } catch (DecryptException|JsonException) {
-            return $this->consent = null;
-        }
-
-        if (! is_array($payload)) {
-            return $this->consent = null;
-        }
-
-        return $this->consent = Consent::fromPayload($payload, $site);
+        return $this->consent = $best;
     }
 
     /**
@@ -95,17 +100,23 @@ class CookieConsentManager
             $minutes,
         ));
 
+        foreach ($this->shadowDomains($site) as $domain) {
+            $this->extraCookies[] = $this->forget($site, $site->cookie['name'], $domain);
+        }
+
         foreach ($site->legacyCookies as $name) {
             if ($name === $site->cookie['name']) {
                 continue;
             }
 
-            Cookie::queue(Cookie::forget($name, '/', $site->cookie['domain']));
+            foreach ($this->forgetDomains($site) as $domain) {
+                $this->extraCookies[] = $this->forget($site, $name, $domain);
+            }
         }
 
         $this->consent = $consent;
         $this->loaded = true;
-        $this->expireRevoked($previous, $consent);
+        $this->expireRevoked($site, $previous, $consent);
         $this->logger->write($previous, $consent, $site);
 
         return $consent;
@@ -169,7 +180,24 @@ class CookieConsentManager
         return $events;
     }
 
-    private function expireRevoked(?Consent $previous, Consent $consent): void
+    /**
+     * @return list<CookieComponent>
+     */
+    public function extraCookies(): array
+    {
+        return $this->extraCookies;
+    }
+
+    public function attach(Response $response): void
+    {
+        foreach ($this->extraCookies as $cookie) {
+            $response->headers->setCookie($cookie);
+        }
+
+        $this->extraCookies = [];
+    }
+
+    private function expireRevoked(Site $site, ?Consent $previous, Consent $consent): void
     {
         if (! $previous instanceof Consent) {
             return;
@@ -182,8 +210,8 @@ class CookieConsentManager
                 continue;
             }
 
-            foreach ($cookie['domains'] as $domain) {
-                Cookie::queue(Cookie::forget($cookie['name'], '/', $domain));
+            foreach ($this->forgetDomains($site) as $domain) {
+                $this->extraCookies[] = $this->forget($site, $cookie['name'], $domain);
             }
         }
     }
@@ -201,5 +229,159 @@ class CookieConsentManager
             raw: false,
             sameSite: $site->cookie['same_site'],
         );
+    }
+
+    private function consentFromRaw(string $raw, Site $site): ?Consent
+    {
+        try {
+            $json = Crypt::decryptString($raw);
+            $payload = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        } catch (DecryptException|JsonException) {
+            return null;
+        }
+
+        if (! is_array($payload)) {
+            return null;
+        }
+
+        return Consent::fromPayload($payload, $site);
+    }
+
+    /**
+     * Every value the browser sent for this name. PHP keeps only one of them.
+     *
+     * @return list<string>
+     */
+    private function cookieValues(string $name): array
+    {
+        $header = request()->headers->get('cookie');
+
+        if (! is_string($header) || $header === '') {
+            $header = (string) request()->server('HTTP_COOKIE', '');
+        }
+
+        $values = [];
+
+        if (preg_match_all('/(?:^|;\\s*)'.preg_quote($name, '/').'=([^;]*)/', $header, $matches) > 0) {
+            foreach ($matches[1] as $value) {
+                $decoded = rawurldecode(trim($value, " \t\""));
+
+                if ($decoded !== '') {
+                    $values[] = $decoded;
+                }
+            }
+        }
+
+        $single = request()->cookie($name);
+
+        if (is_string($single) && $single !== '' && ! in_array($single, $values, true)) {
+            $values[] = $single;
+        }
+
+        return $values;
+    }
+
+    /**
+     * @return list<string|null>
+     */
+    private function forgetDomains(Site $site): array
+    {
+        return array_merge([$this->storedDomain($site)], $this->shadowDomains($site));
+    }
+
+    /**
+     * Domains where an older copy of the consent cookie must be removed.
+     * The domain of the cookie being stored is not included.
+     *
+     * @return list<string|null>
+     */
+    private function shadowDomains(Site $site): array
+    {
+        $stored = $this->storedDomain($site);
+        $host = strtolower(request()->getHost());
+        $candidates = [];
+
+        if ($stored !== null) {
+            $candidates[] = null;
+        }
+
+        if ($host !== '') {
+            $candidates[] = $host;
+            $parts = array_values(array_filter(explode('.', $host), fn (string $part): bool => $part !== ''));
+
+            if (count($parts) >= 2) {
+                $candidates[] = '.'.implode('.', array_slice($parts, -2));
+            }
+        }
+
+        $configured = $site->cookie['domain'] ?? null;
+
+        if (is_string($configured) && $configured !== '') {
+            $candidates[] = $configured;
+        }
+
+        $unique = [];
+
+        foreach ($candidates as $domain) {
+            if ($this->sameDomain($domain, $stored)) {
+                continue;
+            }
+
+            $unique[$domain ?? "\0"] = $domain;
+        }
+
+        return array_values($unique);
+    }
+
+    private function storedDomain(Site $site): ?string
+    {
+        $domain = $site->cookie['domain'] ?? null;
+
+        if (! is_string($domain) || $domain === '') {
+            $domain = config('session.domain');
+        }
+
+        return is_string($domain) && $domain !== '' ? $domain : null;
+    }
+
+    private function sameDomain(?string $left, ?string $right): bool
+    {
+        if ($left === null || $right === null) {
+            return $left === $right;
+        }
+
+        return strtolower($left) === strtolower($right);
+    }
+
+    private function forget(Site $site, string $name, ?string $domain): CookieComponent
+    {
+        return CookieComponent::create(
+            name: $name,
+            value: '',
+            expire: 1,
+            path: '/',
+            domain: $domain,
+            secure: $this->secure($site),
+            httpOnly: true,
+            raw: false,
+            sameSite: $site->cookie['same_site'],
+        );
+    }
+
+    private function secure(Site $site): bool
+    {
+        $secure = $site->cookie['secure'] ?? null;
+
+        if (is_bool($secure)) {
+            return $secure;
+        }
+
+        $session = config('session.secure');
+
+        if (is_bool($session)) {
+            return $session;
+        }
+
+        return request()->isSecure();
     }
 }

@@ -16,3 +16,4 @@ Evidence chyb tohoto repozitáře. Úkoly jsou v `.ai/tasks/`, chyby tady. Pravi
 
 | # | Chyba | Kde | Závažnost | Stav | Úkol | Nahlášeno | Poznámka |
 |---|---|---|---|---|---|---|---|
+| B001 | Po uložení volby prohlížeč pošle dvě cookies stejného jména a `current()` přečte tu, která nejde rozšifrovat (`decision` zůstane null) | `CookieConsentManager` | vysoká | opraveno | 015 | Petr 17. 12. (dev, it-elektro B003) | 2.0.8 |

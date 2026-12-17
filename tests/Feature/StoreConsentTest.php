@@ -40,12 +40,31 @@ it('stores accept, reject and a custom choice from a post and redirects back', f
     $response->assertRedirect('http://example.test/page');
 
     $cookie = collect($response->headers->getCookies())->first(
-        fn (SymfonyCookie $cookie): bool => $cookie->getName() === 'cookie_consent',
+        fn (SymfonyCookie $cookie): bool => $cookie->getName() === 'cookie_consent' && $cookie->getExpiresTime() > now()->getTimestamp(),
     );
     $payload = json_decode(Crypt::decryptString($cookie->getValue()), true);
 
     expect($payload['categories']['necessary'])->toBeTrue()
         ->and($payload['decision'])->toBe('custom');
+});
+
+it('drops consent cookies that were stored on another domain', function () {
+    $this->withoutMiddleware([ValidateCsrfToken::class, VerifyCsrfToken::class]);
+
+    $response = $this->postJson('http://example.test/cookie-consent', ['action' => 'reject_all']);
+
+    $response->assertOk();
+
+    $cookies = collect($response->headers->getCookies())->filter(
+        fn (SymfonyCookie $cookie): bool => $cookie->getName() === 'cookie_consent',
+    );
+    $live = $cookies->first(fn (SymfonyCookie $cookie): bool => $cookie->getExpiresTime() > now()->getTimestamp());
+    $shadow = $cookies->first(fn (SymfonyCookie $cookie): bool => $cookie->getDomain() === '.example.test');
+
+    expect($live)->not->toBeNull()
+        ->and($live->getDomain())->toBeNull()
+        ->and($shadow)->not->toBeNull()
+        ->and($shadow->getExpiresTime())->toBeLessThan(now()->getTimestamp());
 });
 
 it('returns signals and scripts as json', function () {
