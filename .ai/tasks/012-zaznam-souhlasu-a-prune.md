@@ -32,3 +32,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Záznam je ve výchozím stavu vypnutý. Zapnutý zapíše volbu, anonymizuje IP a odvolání označí jako `withdraw`. Chyba databáze uložení volby neshodí. `cookie-consent:prune` maže záznamy starší než `retention_days` (365) a do denního plánu se přidá jen když je log zapnutý. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Volitelný záznam souhlasů do databáze jako doklad podle čl. 7 odst. 1 GDPR a jeho čištění. Ve výchozím stavu vypnutý.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^012:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

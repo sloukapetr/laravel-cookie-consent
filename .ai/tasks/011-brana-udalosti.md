@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 `CookieConsent::event()` drží událost do dalšího vykreslení lišty. Vypíše se jednou a jen při povolené kategorii, jinak se zahodí. Google Ads přidá konverzi podle štítku. Sklik volá `SEM('updateUserData')` jen když aplikace předá osobní pole, a do `SEM('track')` je nedá. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Aplikace pošle událost (registrace, nákup, předplatné) a balíček ji předá do dataLayer nebo do značky jen tehdy, když to souhlas dovoluje.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^011:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

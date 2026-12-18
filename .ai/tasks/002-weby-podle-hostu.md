@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 `SiteResolver` a readonly `Site`. `CookieConsent::site()` vrací web podle hostu requestu, bez shody `null`. Přesná shoda, zástupný znak, `@config` (z URL se bere host, prázdná hodnota se zahodí) a první shoda. Catch-all, který není poslední, jednou za request zapíše varování a pozdější konkrétní web pořád vyhraje. `policyUrl()` umí routu, absolutní URL a pole podle jazyka (jazyk, pak fallback, pak první neprázdná hodnota). Pest 11 testů prošlo, Pint taky. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Jedna aplikace může obsluhovat víc webů. Balíček podle hostu requestu vybere konfiguraci webu. Bez shody nic nevykreslí.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^002:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

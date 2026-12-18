@@ -36,3 +36,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 `CookieConsent::store()` zapíše šifrovanou cookie (`Crypt::encryptString`) s `id`, verzí, rozhodnutím, kategoriemi, časem a `exp`. `current()` ji přečte jednou za request. Jiná verze, prošlá platnost nebo poškozená hodnota znamená žádný souhlas. Odmítnutí platí 180 dní, souhlas s volitelnou kategorií 365. Nezbytné nejde vypnout. `legacy_cookies` se při nové volbě smažou. Pest prošel, Pint taky. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Souhlas je jedna šifrovaná cookie pro daný web. Balíček ji umí přečíst, ověřit verzi a platnost a zapsat.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^004:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

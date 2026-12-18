@@ -52,3 +52,10 @@ Po kliknutí na „Nastavení“ se lišta přepne do režimu nastavení: horní
 
 ## Po dokončení
 Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám (hlavně Livewire morph), co chybí. Necommitovat.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo (necommitnuto)
+- **Co je hotové:** Po kliknutí na „Nastavení“ se lišta přepne do režimu nastavení: horní řada tlačítek (Odmítnout vše, Nastavení, Přijmout vše) zmizí a pod kartami kategorií je patička se třemi tlačítky Odmítnout vše · Přijmout vše · Uložit volbu. Karty kategorií jsou v samostatném divu, patička pod nimi, i když je kategorie jen jedna. Commity: 014: Oprava CSS, kategorie a patička pod sebou; 014: Otevřené nastavení se skrytými horními tlačítky a patičkou s volbami.
+- **Odchylky:** README má stav „hotovo (necommitnuto)“, v gitu jsou commity `61fb7bd` a `a0ac754` (doplněno zpětně)
+- **Commit:** 61fb7bd 014: Oprava CSS, kategorie a patička pod sebou; a0ac754 014: Otevřené nastavení se skrytými horními tlačítky a patičkou s volbami

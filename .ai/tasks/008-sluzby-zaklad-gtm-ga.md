@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Služby mají společné rozhraní. `extend()` přidá vlastní. Prázdné ID službu vypne, neznámý klíč vyhodí výjimku. GTM se načte po kterékoli volitelné kategorii, nebo hned při `load: immediate`. Analytics jen po statistice. GTM a Analytics dohromady jednou za request zalogují varování. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Společný základ služeb a vlastní služby přes extend(). Dvě služby Googlu: Tag Manager a přímé Analytics.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^008:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

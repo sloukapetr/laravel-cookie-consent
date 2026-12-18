@@ -37,3 +37,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 `@cookieConsentHead` píše Consent Mode default před značky, update až při uložené volbě a jen povolené skripty. Každý skript má `data-navigate-once` a nonce, když je nastavené. `ads_data_redaction` a `url_passthrough` se vypisují jen když jsou zapnuté. Host bez shody nic nevypíše. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Direktiva do <head> vypíše výchozí stav Consent Mode dřív než jakýkoli měřicí skript, při uloženém souhlasu hned update, a vloží jen ty skripty, které souhlas dovoluje.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^007:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

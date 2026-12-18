@@ -34,3 +34,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Jeden soubor `cookie-consent.js` bez závislostí. Formulář jde přes `fetch`, odpověď aktualizuje signály, maže cookies, sundá odvolané skripty a vloží nové. `CookieConsent.open()`, `get()` a `track()` jsou na `window`. Událost `cookie-consent:updated` a poslech `cookie-consent:open-settings`. Prohlížečový test v balíčku není, chování je pokryté JSON odpovědí a obsahem skriptu. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Jeden JS soubor bez jQuery, Axios a bez buildu. S JavaScriptem se lišta po volbě zavře, signály se aktualizují, odvolané cookies se smažou a nové skripty se vloží bez obnovení stránky.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^010:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

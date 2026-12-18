@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 README popisuje instalaci, dva weby na `example.test`, direktivy, služby, Consent Mode, SEM, události, log a `extend()`. `UPGRADE.md` a `CHANGELOG.md` jsou pro 2.0.0 bez data vydání. Ukázkový config z README je ve fixture a test ho načte. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Dokumentace verze 2: instalace, ukázkový config, oba způsoby vykreslení, služby, Consent Mode, brána událostí, záznam souhlasů, extend() a přechod z 1.x.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^013:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

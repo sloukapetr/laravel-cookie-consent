@@ -38,3 +38,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Lišta je spodní pruh `role="region"` bez modalu. Odmítnout a Přijmout mají stejnou třídu. Volitelné kategorie nejsou předem zaškrtnuté, nezbytné je zamčené. Platný souhlas lištu na běžné stránce nevykreslí, stránka nastavení ji otevře znovu s uloženou volbou. Texty jsou cs a en. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Nová lišta jako pruh dole, který nebrání v používání webu, se stejně silnými tlačítky Odmítnout a Přijmout. Bez Tailwindu a daisyUI.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^006:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

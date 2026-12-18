@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 `POST /cookie-consent` ukládá `accept_all`, `reject_all` a `save`. Bez JSON přesměruje zpět, s JSON vrátí signály, skripty a cookies ke smazání. Odvolání kategorie expiruje cookies služby na hostu i na nadřazené doméně. CSRF je na routě vždy. Livewire komponenta `cookie-consent` volá stejné uložení. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Volbu jde uložit obyčejným formulářem (funguje bez JavaScriptu) i přes Livewire. Odvolání kategorie smaže cookies, které k ní služby hlásí.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^005:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

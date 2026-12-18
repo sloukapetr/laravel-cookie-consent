@@ -32,3 +32,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Google Ads jen s marketingem. Meta volá `revoke` před `init` a `grant` až po souhlasu. Sklik je SEM (`sul.js`, `sem_id`): `after_consent` čeká na marketing, `always` načte skript hned se signály denied. Odvolání vrací `updateConsent` s denied. `rc.js` ani `conversionHit` v kódu nejsou. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Reklamní služby v kategorii marketing, každá s ohledem na souhlas podle dokumentace provozovatele.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^009:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

@@ -44,3 +44,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 Větev `2.x`. Jmenný prostor `SloukaPetr\CookieConsent`, provider, facade `CookieConsent`, prázdný `CookieConsentManager` jako scoped vazba, config `config/cookie-consent.php`. Starý kód Whitecube, Mix, dist, routy a testy verze 1 jsou pryč. Pest 4 prošlo (provider, publikace configu, žádný starý jmenný prostor v `src/` a `tests/`). Pint prošel. Necommitováno.
 
 Rozhodnuto při kostře: CI jen PHP 8.5 a Laravel 13, protože to vyžaduje `composer.json`. Pest se nařešil na 4. Config už nese klíče pozdějších úkolů (`legacy_cookies`, `ads_data_redaction`, `url_passthrough`, `retention_days` 365, Sklik `load`), chování k nim ještě není. `csp_nonce` je v configu jako `null`. Autoři Whitecube zůstávají v `composer.json` a v LICENSE.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Začít major verzi 2 na čistém základu: nový jmenný prostor SloukaPetr\CookieConsent, nový service provider, config config/cookie-consent.php, testovací prostředí Pest a Orchestra Testbench. Starý kód Whitecube se odstraní.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^001:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

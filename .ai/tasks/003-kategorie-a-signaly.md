@@ -33,3 +33,10 @@ Stav v `.ai/tasks/README.md`, shrnutí: co se změnilo, co jsi rozhodl sám, co 
 
 ## Shrnutí
 Kategorie mají v configu `signals` (seznam známých signálů). `ConsentSignals::fromCategories()` dá signál `granted`, když ho má aspoň jedna přijatá kategorie, jinak `denied`. Necessary je vždy přijatá, takže `security_storage` je granted i bez volby. Neznámý signál vyhodí `UnknownConsentSignalException`. Web může seznam kategorií omezit. Kategorie bez služby se v liště neukáže, dokud `banner.show_empty_categories` není true. Nezbytná se ukáže vždy. Názvy jsou v cs a en. Pest 19 testů prošlo, Pint taky. Necommitováno.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** hotovo
+- **Co je hotové:** Kategorie souhlasu jsou jen v configu. Každá volitelná se mapuje na signály Google Consent Mode v2. Z uložených kategorií se dají spočítat signály.
+- **Odchylky:** nesoulad — stav v README je hotovo, commit `^003:` v gitu není (doplněno zpětně)
+- **Commit:** nenalezen

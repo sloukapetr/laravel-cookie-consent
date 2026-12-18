@@ -35,3 +35,7 @@ V otevřeném nastavení cookies mají karty kategorií rozumnou šířku i tehd
 
 ## Po dokončení
 - Stav v README na hotovo, commit `016: Nastavení cookies – šířka, tlačítka, texty a vzhled`, push, tag. V aplikacích (ŘídímTo, it-elektro) pak jen `composer update sloukapetr/laravel-cookie-consent`.
+
+## Zpráva pro Clauda
+_Doplněno zpětně 18. 12. 2026._
+- **Stav:** todo (zatím nespuštěno)
