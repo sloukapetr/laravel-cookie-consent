@@ -23,6 +23,8 @@ V otevřeném nastavení cookies mají karty kategorií rozumnou šířku i tehd
 
 9. **Kontrola proti doporučení ÚOOÚ (uoou.gov.cz → Q&A Cookies, ověřeno 18. 12. 2026):** souhlas i odmítnutí ve stejné vrstvě a stejně viditelné (velikost i barva, žádné zvýraznění jen u souhlasu); lišta nesmí bránit v používání webu; zavření bez volby není souhlas – otevřené nastavení (velký panel) dostane prvek pro zavření bez uložení (křížek / Zavřít), netechnické cookies zůstanou vypnuté; žádné předzaškrtnuté kategorie; u kategorií účel a příjemci (služby), doba uložení dostupná; odkaz „Nastavení cookies“ v patičce (odvolání stejně snadné jako udělení); platnost souhlasu 12 měsíců, po odmítnutí se neptat aspoň 6 měsíců (dnes `accepted_days` 365, `rejected_days` 180 – ponechat); texty česky. Co balíček nesplňuje, oprav a napiš do zprávy.
 
+10. **Zjištěno na local.ridimto.cz 18. 12. (široký monitor 1568 px):** nastavení je jen jedna karta Nezbytné přes celou šířku; tři oranžová tlačítka vpravo stejně (i Uložit volbu); chybí křížek. Text lišty slibuje měření a reklamu, ale když aplikace nemá zapnuté volitelné kategorie, nastavení je nenabízí – text lišty se má sestavit jen z kategorií, které jsou opravdu zapnuté (bez měření a reklamy jen „Používáme jen nezbytné cookies“ a bez tlačítek Odmítnout/Přijmout, jen Rozumím/Zavřít). Tabulka cookies uvnitř karty: řádky čitelně (název, účel, doba), na mobilu pod sebou.
+
 ## Rozhodnutí Petra (18. 12. 2026)
 - Text tlačítka odmítnutí podle ÚOOÚ: cs **„Odmítnout vše“**, en **„Reject all“** (dnešní překlad zůstává, neměnit na „Jen nezbytné“). Nezbytné cookies se ukládají i tak – vysvětlí to text lišty a karta „Nezbytné“ se zamčeným přepínačem.
 
