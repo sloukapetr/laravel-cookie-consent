@@ -3,7 +3,7 @@
 return [
     'necessary' => [
         'title' => 'Necessary',
-        'description' => 'These cookies are required for the site to work.',
+        'description' => 'Always on – the site does not work without them.',
     ],
     'preferences' => [
         'title' => 'Preferences',

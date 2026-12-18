@@ -1,6 +1,6 @@
 # 016 – Nastavení cookies: šířka karet, rozložení tlačítek, texty a vzhled
 
-Stav: todo | Verze 2.0.9 | Hlášení Petra 18. 12. 2026 (ŘídímTo lokálně, širokoúhlý monitor)
+Stav: hotovo | Verze 2.0.9 | Hlášení Petra 18. 12. 2026 (ŘídímTo lokálně, širokoúhlý monitor)
 
 ## Cíl
 Nastavení cookies vypadá upraveně na každém monitoru, tlačítka mají logické pořadí a pravdivé texty. Petr 18. 12.: „vypadá to hrozně“.
@@ -37,5 +37,11 @@ V otevřeném nastavení cookies mají karty kategorií rozumnou šířku i tehd
 - Stav v README na hotovo, commit `016: Nastavení cookies – šířka, tlačítka, texty a vzhled`, push, tag. V aplikacích (ŘídímTo, it-elektro) pak jen `composer update sloukapetr/laravel-cookie-consent`.
 
 ## Zpráva pro Clauda
-_Doplněno zpětně 18. 12. 2026._
-- **Stav:** todo (zatím nespuštěno)
+- **Stav:** hotovo
+- **Co je hotové:** Karty kategorií mají strop 24 rem a drží se vlevo. Tři karty jsou vedle sebe, na 390 px pod sebou přes celou šířku. Uložit volbu je v patičce vlevo (obrys), Odmítnout vše a Přijmout vše vpravo se stejnou třídou. Na telefonu pořadí Přijmout vše, Odmítnout vše, Uložit volbu. Text lišty se skládá jen ze zobrazených kategorií. Jen Nezbytné: „Používáme jen nezbytné cookies…“, tlačítka Rozumím a Zavřít (obě uloží rozhodnutí necessary). Nezbytné má zámek a vypnutý přepínač, popis „Vždy zapnuté – bez nich web nefunguje.“ Služby a cookies jsou rozbalovací, řádky pod sebou (název, účel, poskytovatel, doba); pod 640 px i s popiskem pole. Otevřené nastavení má křížek, který volbu neukládá. Odkaz v patičce bez vlastního textu je „Nastavení cookies“ / „Cookie settings“. Proměnné `--cookie-consent-category-max-width`, `--cookie-consent-card-shadow` a `--cookie-consent-danger` jsou v README. `vendor/bin/pest` 91 testů. Tag `v2.0.9`.
+- **Kontrola v prohlížeči** (náhled se stejným CSS, světlý i tmavý motiv): 2560 a 1440 px, 1 kategorie = 384 px (24 rem), vlevo; 3 kategorie = 376 px vedle sebe. 390 px, 1 i 3 kategorie = 358 px pod sebou. Patička na telefonu: Přijmout vše, Odmítnout vše, Uložit volbu.
+- **Odchylky:** `minmax(16rem, min(1fr, 24rem))` Chrome zahodí (1fr uvnitř minmax závisí na počtu sloupců a deklarace neplatí). Mřížka je proto `repeat(auto-fit, minmax(min(100%, 16rem), 1fr))` a strop 24 rem je `max-width` karty. Výsledek je stejný: jedna karta se neroztáhne, tři jsou vedle sebe. Čtyři sloupce tabulky se do karty 24 rem nevejdou, řádky jsou pod sebou i na širokém monitoru. Nastavení zůstává i u samých nezbytných cookies, ať jde otevřít seznam. Rozumím a Zavřít u samých nezbytných cookies uloží rozhodnutí necessary (není co přijmout); křížek panelu volbu neukládá.
+- **ÚOOÚ:** souhlas a odmítnutí stejná třída a velikost, ve stejné liště; lišta není modal a nezamyká stránku; křížek není souhlas; volitelné kategorie nejsou předzaškrtnuté; u cookies je účel, poskytovatel a doba; odkaz „Nastavení cookies“; platnost 365 / 180 dní beze změny.
+- **Otázky pro Petra:** žádné
+- **Nové chyby:** žádné
+- **Commit:** 016: Nastavení cookies – šířka, tlačítka, texty a vzhled

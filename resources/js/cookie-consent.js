@@ -26,7 +26,7 @@
     function toggleSettings(open, moveFocus) {
         var bar = banner();
         var panel = settings();
-        var button = bar ? bar.querySelector('.cookie-consent__settings') : null;
+        var button = bar ? bar.querySelector('.cookie-consent__open') : null;
 
         if (!bar || !panel) {
             return;
@@ -51,7 +51,7 @@
         var target = null;
 
         if (open) {
-            target = panel.querySelector('input[type="checkbox"]:not(:disabled)') || panel.querySelector('.cookie-consent__footer button:last-of-type');
+            target = panel.querySelector('input[type="checkbox"]:not(:disabled)') || panel.querySelector('.cookie-consent__save');
         } else {
             target = button;
         }
@@ -338,13 +338,19 @@
         bar.setAttribute('data-cookie-consent-booted', '');
 
         var form = bar.querySelector('form');
-        var button = bar.querySelector('.cookie-consent__settings');
+        var button = bar.querySelector('.cookie-consent__open');
 
         if (button) {
             button.addEventListener('click', function () {
                 toggleSettings(true);
             });
         }
+
+        Array.prototype.forEach.call(bar.querySelectorAll('[data-cookie-consent-close]'), function (closeButton) {
+            closeButton.addEventListener('click', function () {
+                toggleSettings(false);
+            });
+        });
 
         if (form && !form.hasAttribute('wire:submit.prevent') && !form.hasAttribute('data-cookie-consent-booted')) {
             form.setAttribute('data-cookie-consent-booted', '');

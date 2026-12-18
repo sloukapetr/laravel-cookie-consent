@@ -277,13 +277,25 @@ The command deletes rows older than `retention_days`. The daily schedule is regi
 
 ## Banner
 
-The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal: no overlay, no scroll lock, no close button that would count as a choice. Reject all and Accept all use the same class and the same size. Settings sits between them and expands inside the bar. The summary places the text on the left and the buttons on the right. Below 900px the buttons move under the text. Below 640px Reject all and Accept all sit on one row and Settings spans the row under them. The form scrolls inside the bar when it is taller than the viewport, and on a narrow screen it stays within 70vh.
+The bar is fixed to the bottom of the page. It uses `role="region"`, not a modal: no overlay and no scroll lock, so the page stays usable. Reject all and Accept all use the same class and the same size. Settings expands inside the bar. The summary places the text on the left and the buttons on the right. Below 900px the buttons move under the text. Below 640px Reject all and Accept all sit on one row and Settings spans the row under them. The form scrolls inside the bar when it is taller than the viewport, and on a narrow screen it stays within 70vh.
 
-Nothing optional is checked beforehand. Necessary is checked and disabled. Opening the settings again shows the stored choice. The first layer includes the site name from `name` and the policy link.
+The summary text is built from the categories the site actually shows. Necessary cookies are described as always stored. Statistics, marketing and preferences are mentioned only when that category is visible. When the site shows only Necessary, the text is the necessary-only sentence and the summary offers Got it and Close instead of Reject all and Accept all. Both store a necessary-only choice, because there is nothing optional to accept. Settings stays, so the visitor can read which necessary cookies exist.
 
-Category cards and Save choice share one grid. The button is the next cell, in the same row as the cards, aligned to the start of that cell. On a screen narrower than 640px it spans the full width under the cards. When the site only has Necessary, the button stays beside that one card. Settings stay available, so the visitor can read which necessary cookies exist. Reject all and Accept all stay in the summary: accepting still records the longer lifetime and grants every category, including ones that have no service yet.
+Nothing optional is checked beforehand. Necessary is checked, disabled and shown as a locked switch. Opening the settings again shows the stored choice. The first layer includes the site name from `name` and the policy link. An empty `<x-cookie-consent::settings-link>` uses the translation “Cookie settings” / “Nastavení cookies”.
 
-Colors, type, radius and shadow are CSS variables on `.cookie-consent`:
+The settings panel lists categories as cards. A single card stays at most `--cookie-consent-category-max-width` (24rem) and lines up on the left; it does not stretch across the bar. Three cards share the row. Below 640px the cards stack at full width. `min(1fr, …)` cannot be the maximum of `minmax()` — the browser drops that declaration — so the cap is `max-width` on the card. Each card has the title and a switch on the right, the description, and a collapsed list of services and cookies (name, purpose, provider, lifetime). Those fields stack inside the card, because a card is at most 24rem wide. Below 640px each field also shows its label.
+
+The panel footer places Save choice on the left (outline) and Reject all with Accept all on the right, in the same choice style. Below 640px the footer stacks Accept all, Reject all, then Save choice. A close control dismisses the panel without storing a choice, so optional cookies stay off. Escape does the same.
+
+Colors, type, radius and shadow are CSS variables on `.cookie-consent`. An application maps them onto its own theme (for example daisyUI tokens) by setting the variables, in published CSS or on `.cookie-consent`:
+
+```css
+.cookie-consent {
+    --cookie-consent-bg: var(--color-base-100);
+    --cookie-consent-text: var(--color-base-content);
+    --cookie-consent-button: var(--color-primary);
+}
+```
 
 | Variable | Role |
 |---|---|
@@ -292,13 +304,16 @@ Colors, type, radius and shadow are CSS variables on `.cookie-consent`:
 | `--cookie-consent-muted` | secondary text |
 | `--cookie-consent-border` | top border and category cards |
 | `--cookie-consent-surface` | category cards |
-| `--cookie-consent-button` | both choice buttons |
+| `--cookie-consent-button` | both choice buttons and the on state of a switch |
 | `--cookie-consent-link` | policy and vendor links |
 | `--cookie-consent-max-width` | width of the bar contents |
-| `--cookie-consent-button-text` | label on those buttons |
+| `--cookie-consent-category-max-width` | maximum width of one category card (24rem) |
+| `--cookie-consent-button-text` | label on those buttons and the switch knob when on |
 | `--cookie-consent-focus` | keyboard focus |
-| `--cookie-consent-radius` | button radius |
-| `--cookie-consent-shadow` | shadow |
+| `--cookie-consent-radius` | buttons, cards and the close control |
+| `--cookie-consent-shadow` | bar shadow |
+| `--cookie-consent-card-shadow` | category card shadow |
+| `--cookie-consent-danger` | error text |
 | `--cookie-consent-font` | font |
 
 Dark colors follow `prefers-color-scheme`. Set `banner.theme` to `light` or `dark` to force one. Publish the views when you need different markup. Publish the CSS when you want to replace the file instead of overriding the variables.

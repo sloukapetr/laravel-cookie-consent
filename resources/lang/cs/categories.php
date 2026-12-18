@@ -3,7 +3,7 @@
 return [
     'necessary' => [
         'title' => 'Nezbytné',
-        'description' => 'Tyto cookies web potřebuje, aby fungoval.',
+        'description' => 'Vždy zapnuté – bez nich web nefunguje.',
     ],
     'preferences' => [
         'title' => 'Předvolby',

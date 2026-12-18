@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.9 - 2026-12-18
+
+- Category cards are capped by `--cookie-consent-category-max-width` (24rem). One card stays on the left instead of stretching across the bar, and three cards sit side by side. Below 640px the cards stack at full width.
+- Save choice sits on the left of the settings footer, in the outline style. Reject all and Accept all stay on the right and share the same classes. Below 640px the footer stacks Accept all, Reject all, then Save choice.
+- The summary text is built from the categories the site actually shows. Necessary cookies are described as always stored. A site with only Necessary offers Got it and Close instead of Reject all and Accept all.
+- Necessary is a locked switch. Each category can expand a list of services and cookies (name, purpose, provider, lifetime). Cards use `--cookie-consent-card-shadow` and `--cookie-consent-radius`.
+- The open settings panel has a close control that does not store a choice. Optional cookies stay off.
+
 ## 2.0.8 - 2026-12-17
 
 - A consent cookie is read even when the browser sends an older copy of the same name first. PHP keeps only one value; the package now tries every value in the `Cookie` header and keeps the newest one that decrypts.

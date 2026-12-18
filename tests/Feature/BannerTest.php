@@ -29,8 +29,8 @@ it('renders a bar with equal actions and nothing pre-checked', function () {
     expect($html)->toContain('role="region"')
         ->and($bar[0] ?? '')->not->toContain('hidden')
         ->and($html)->not->toContain('aria-modal')
-        ->and($html)->toContain('class="cookie-consent__choice" name="action" value="reject_all"')
-        ->and($html)->toContain('class="cookie-consent__choice" name="action" value="accept_all"')
+        ->and($html)->toContain('class="cookie-consent__choice cookie-consent__reject" name="action" value="reject_all"')
+        ->and($html)->toContain('class="cookie-consent__choice cookie-consent__accept" name="action" value="accept_all"')
         ->and($html)->toMatch('/id="cookie-consent-necessary"[^>]*checked/')
         ->and($html)->toMatch('/id="cookie-consent-necessary"[^>]*disabled/')
         ->and($html)->not->toMatch('/id="cookie-consent-statistics"[^>]*checked/')
@@ -148,10 +148,56 @@ it('renders nothing when no site matches the host', function () {
 });
 
 it('renders a settings link to the form', function () {
-    expect(Blade::render('<x-cookie-consent::settings-link />'))
-        ->toContain('data-cookie-consent-open')
-        ->and(Blade::render('<x-cookie-consent::settings-link />'))
-        ->toContain('/cookie-consent');
+    app()->setLocale('cs');
+
+    $html = Blade::render('<x-cookie-consent::settings-link />');
+
+    expect($html)->toContain('data-cookie-consent-open')
+        ->and($html)->toContain('/cookie-consent')
+        ->and($html)->toContain('>Nastavení cookies</a>');
+});
+
+it('labels reject and accept the same way and puts save on the left', function () {
+    app()->setLocale('cs');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    preg_match('/<div class="cookie-consent__footer">(.*?)<\/div>/s', $html, $footer);
+
+    expect($footer[1] ?? '')
+        ->toMatch('/cookie-consent__save.*cookie-consent__reject.*cookie-consent__accept/s')
+        ->and($footer[1] ?? '')->toContain('class="cookie-consent__settings cookie-consent__save"')
+        ->and($footer[1] ?? '')->toContain('>Uložit volbu</button>')
+        ->and($footer[1] ?? '')->toContain('>Odmítnout vše</button>')
+        ->and($footer[1] ?? '')->toContain('>Přijmout vše</button>')
+        ->and($html)->toContain('class="cookie-consent__choice cookie-consent__reject"')
+        ->and($html)->toContain('class="cookie-consent__choice cookie-consent__accept"')
+        ->and($html)->toContain('data-cookie-consent-close')
+        ->and($html)->toContain('Nezbytné cookies ukládáme vždy')
+        ->and($html)->toContain('měříme návštěvnost')
+        ->and($html)->toContain('zobrazujeme reklamu');
+
+    app()->setLocale('en');
+
+    expect(Blade::render('@cookieConsentBanner'))->toContain('>Reject all</button>')
+        ->and(Blade::render('@cookieConsentBanner'))->toContain('>Accept all</button>');
+});
+
+it('mentions only the optional categories that are enabled', function () {
+    config()->set('cookie-consent.sites.example.services', [
+        'google_analytics' => ['id' => 'G-TEST123', 'category' => 'statistics'],
+    ]);
+    app()->forgetScopedInstances();
+    CookieConsent::clearResolvedInstance();
+    app()->instance('request', Request::create('http://example.test/'));
+    app()->setLocale('cs');
+
+    $html = Blade::render('@cookieConsentBanner');
+
+    expect($html)->toContain('měříme návštěvnost')
+        ->and($html)->not->toContain('zobrazujeme reklamu')
+        ->and($html)->toContain('>Odmítnout vše</button>')
+        ->and($html)->toContain('>Přijmout vše</button>');
 });
 
 function bannerConsent(string $decision, array $selected = []): string

@@ -4,6 +4,7 @@ namespace SloukaPetr\CookieConsent\Rendering;
 
 use Illuminate\Foundation\Vite;
 use Illuminate\Support\Facades\View;
+use SloukaPetr\CookieConsent\Category;
 use SloukaPetr\CookieConsent\CategoryRegistry;
 use SloukaPetr\CookieConsent\Consent;
 use SloukaPetr\CookieConsent\ConsentSignals;
@@ -67,12 +68,15 @@ class ConsentRenderer
     public function viewData(Site $site, bool $force = false, bool $livewire = false): array
     {
         $current = $this->consent->current();
+        $categories = $this->consent->categories();
 
         return [
             'hidden' => ! $force && $current instanceof Consent,
             'livewire' => $livewire,
             'site' => $site,
-            'categories' => $this->consent->categories(),
+            'categories' => $categories,
+            'hasOptionalCategories' => $this->hasOptional($categories),
+            'intro' => $this->intro($categories),
             'services' => $this->groupedServices($site),
             'necessaryCookies' => $this->necessaryCookies->forSite($site),
             'consent' => $current,
@@ -358,6 +362,52 @@ class ConsentRenderer
 
             return $cookie;
         }, $cookies);
+    }
+
+    /**
+     * @param  list<Category>  $categories
+     */
+    private function hasOptional(array $categories): bool
+    {
+        foreach ($categories as $category) {
+            if (! $category->required) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<Category>  $categories
+     */
+    private function intro(array $categories): string
+    {
+        $keys = [];
+
+        foreach ($categories as $category) {
+            if (! $category->required) {
+                $keys[] = $category->key;
+            }
+        }
+
+        if ($keys === []) {
+            return (string) __('cookie-consent::cookie-consent.text_necessary_only');
+        }
+
+        $parts = [(string) __('cookie-consent::cookie-consent.text_necessary_always')];
+
+        foreach (['statistics', 'marketing', 'preferences'] as $key) {
+            if (in_array($key, $keys, true)) {
+                $parts[] = (string) __("cookie-consent::cookie-consent.text_{$key}");
+            }
+        }
+
+        if (array_diff($keys, ['statistics', 'marketing', 'preferences']) !== []) {
+            $parts[] = (string) __('cookie-consent::cookie-consent.text_optional');
+        }
+
+        return implode(' ', $parts);
     }
 
     /**

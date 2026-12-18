@@ -154,15 +154,27 @@ it('does not put the automatic cookies into the script config', function () {
 });
 
 it('keeps save choice in the footer below the cards when only necessary is shown', function () {
+    app()->setLocale('cs');
+
     $html = Blade::render('@cookieConsentBanner');
     $css = (string) file_get_contents(dirname(__DIR__, 2).'/resources/css/cookie-consent.css');
 
     expect($html)->toContain('id="cookie-consent-settings"')
         ->and($html)->toContain('name="action" value="save"')
-        ->and($html)->toContain('value="reject_all"')
-        ->and($html)->toContain('value="accept_all"')
+        ->and($html)->toContain('Používáme jen nezbytné cookies')
+        ->and($html)->toContain('>Rozumím</button>')
+        ->and($html)->toContain('>Zavřít</button>')
+        ->and($html)->toContain('Vždy zapnuté')
+        ->and($html)->toContain('cookie-consent__switch')
+        ->and($html)->toContain('cookie-consent__lock')
+        ->and($html)->not->toContain('value="accept_all"')
+        ->and($html)->not->toContain('Odmítnout vše')
+        ->and($html)->not->toContain('Přijmout vše')
+        ->and($html)->not->toContain('měřit návštěvnost')
         ->and($html)->not->toContain('cookie-consent-statistics')
         ->and($html)->toContain('class="cookie-consent__footer"')
         ->and($css)->toContain('.cookie-consent__footer')
-        ->and($css)->toContain('justify-content: flex-end');
+        ->and($css)->toContain('justify-content: flex-end')
+        ->and($css)->toContain('--cookie-consent-category-max-width: 24rem')
+        ->and($css)->not->toContain('auto-fit');
 });
