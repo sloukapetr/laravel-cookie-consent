@@ -25,7 +25,7 @@ Pravidla pro všechny úkoly:
 | 013 | [README, CHANGELOG a přechod z verze 1](013-readme-a-upgrade.md) | hotovo |
 | 014 | [Otevřené nastavení: skrytá horní tlačítka a patička s volbami](014-nastaveni-chovani-a-paticka.md) | hotovo (necommitnuto) |
 | 015 | [Čtení souhlasu, když prohlížeč pošle stejnou cookie víckrát](015-cteni-vicenasobne-cookie.md) | hotovo |
-| 016 | [Nastavení cookies: karty kategorií nepřes celou šířku](016-sirka-karet-kategorii.md) | todo |
+| 016 | [Nastavení cookies: šířka karet, rozložení tlačítek, texty a vzhled](016-sirka-karet-kategorii.md) | todo |
 
 ## Rozhodnuto
 - Retence záznamu: výchozí `retention_days` 365. Aplikace si nastaví vlastní.

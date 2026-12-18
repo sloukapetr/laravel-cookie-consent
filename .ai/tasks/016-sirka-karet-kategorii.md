@@ -1,8 +1,10 @@
-# 016 – Nastavení cookies: karty kategorií nepřes celou šířku
+# 016 – Nastavení cookies: šířka karet, rozložení tlačítek, texty a vzhled
 
 Stav: todo | Verze 2.0.9 | Hlášení Petra 18. 12. 2026 (ŘídímTo lokálně, širokoúhlý monitor)
 
 ## Cíl
+Nastavení cookies vypadá upraveně na každém monitoru, tlačítka mají logické pořadí a pravdivé texty. Petr 18. 12.: „vypadá to hrozně“.
+
 V otevřeném nastavení cookies mají karty kategorií rozumnou šířku i tehdy, když je kategorie jen jedna (např. jen „Nezbytné“, když aplikace měření vypne). Na širokém monitoru se jedna karta neroztáhne přes celou lištu.
 
 ## Příčina
@@ -14,9 +16,15 @@ V otevřeném nastavení cookies mají karty kategorií rozumnou šířku i tehd
 3. Proměnnou popsat v README (přizpůsobení vzhledu) a v CHANGELOG.
 4. Test (snapshot vygenerovaného CSS nebo render view) a ruční kontrola 2560, 1440 a 390 px s 1 a se 3 kategoriemi.
 
+5. **Tlačítka v patičce nastavení:** vlevo **Uložit volbu** (uloží zaškrtnuté kategorie, styl sekundární/obrysový), vpravo **Jen nezbytné** a **Přijmout vše** se stejnou vizuální vahou (stejná velikost i styl – doporučení ÚOOÚ, odmítnutí nesmí být méně výrazné než souhlas). Na telefonu pod sebou: Přijmout vše, Jen nezbytné, Uložit volbu.
+6. **Pravdivé texty:** „Odmítnout vše“ není pravda, nezbytné cookies se ukládají vždy. Výchozí překlad `reject`: cs **„Jen nezbytné“**, en **„Necessary only“**; stejně na první vrstvě lišty. Aplikace může text přepsat publikovaným překladem. Popisek u kategorie Nezbytné: „Vždy zapnuté – bez nich web nefunguje.“ a přepínač zablokovaný s ikonou zámku.
+7. **Vzhled karet a lišty:** karty s jasným nadpisem a přepínačem (switch) vpravo místo zaškrtávátka vlevo, popis kategorie a rozbalitelný seznam služeb a cookies (název, poskytovatel, doba platnosti) pod ním; větší vnitřní okraje, zaoblení a jemný stín přes proměnné (`--cookie-consent-radius`, `--cookie-consent-surface`, nová `--cookie-consent-card-shadow`). Žádné pevné barvy – všechno přes proměnné, ať aplikace navážou na své téma (ŘídímTo a it-elektro je napojí na tokeny daisyUI v publikovaném CSS/proměnných, popsat v README).
+8. Snímky před/po (2560, 1440, 390 px; 1 a 3 kategorie; světlý a tmavý motiv) do zprávy v zadání.
+
 ## Hotovo, když
 - Jedna kategorie na 2560 px má šířku nejvýš 24 rem, tři kategorie vedle sebe, na telefonu pod sebou.
+- Test: tlačítko `reject` má výchozí text „Jen nezbytné“ / „Necessary only“; Jen nezbytné a Přijmout vše mají stejné třídy; Uložit volbu je v patičce vlevo.
 - `composer test` projde, tag `v2.0.9`, push.
 
 ## Po dokončení
-- Stav v README na hotovo, commit `016: Šířka karet kategorií`, push, tag. V aplikacích (ŘídímTo, it-elektro) pak jen `composer update sloukapetr/laravel-cookie-consent`.
+- Stav v README na hotovo, commit `016: Nastavení cookies – šířka, tlačítka, texty a vzhled`, push, tag. V aplikacích (ŘídímTo, it-elektro) pak jen `composer update sloukapetr/laravel-cookie-consent`.
